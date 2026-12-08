@@ -209,6 +209,16 @@ test("HTTP server enforces X-Centipede-Token on mutations and supports /resect",
     const resectJson = await resectRes.json();
     assert.equal(resectJson.run.resectedFrom, "RUN-8841");
 
+    // Auto-Heal via HTTP
+    const healRes = await fetch(`${base}/api/runs/RUN-8841/heal`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Centipede-Token": sessionToken },
+      body: JSON.stringify({ fallbackAdapters: ["sim"], maxAttempts: 1 }),
+    });
+    assert.equal(healRes.status, 201);
+    const healJson = await healRes.json();
+    assert.equal(healJson.run.resectedFrom, "RUN-8841");
+
     // Pilot intake
     const pilotRes = await fetch(`${base}/api/pilots`, {
       method: "POST",
@@ -280,5 +290,47 @@ test("PR Drift Gate passes clean in-scope PRs and blocks drifted/sabotaged PRs",
     assert.ok(md.includes("npx agent-centipede resect"));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("autoHealRun automatically pinpoints broken segment, cycles failed graft, and heals on fallback", async () => {
+  const repoDir = createTempGitRepo();
+  const store = tempStore();
+  const runner = new TractRunner(store);
+
+  try {
+    const verifyCmd = `node -e "const fs=require('fs');process.exit(fs.readFileSync('app.txt','utf8').trim()==='ok'?0:1)"`;
+    const run = runner.startRun({
+      tractId: "TRACT-HEAL",
+      tractName: "HEAL-TEST",
+      prompt: "keep app.txt ok",
+      repoDir,
+      verifyCmd,
+      segments: [
+        { id: "01", role: "KEEP_OK", adapter: "shell", command: `node -e "console.log('seg1 ok')"` },
+        { id: "02", role: "BREAK_IT", adapter: "shell", command: `node -e "require('fs').writeFileSync('app.txt','broken\\n');console.log('broke app.txt')"` },
+      ],
+    });
+
+    await waitRunEnd(runner, run.id);
+    const brokenRun = store.getRun(run.id);
+    assert.equal(brokenRun.segments[1].verifyPassed, false);
+
+    // Attempt 1 fails verifyCmd, Attempt 2 passes verifyCmd -> HEALED
+    const healRes = runner.autoHealRun(brokenRun.id, {
+      maxAttempts: 2,
+      fallbackSegments: [
+        { role: "BAD_GRAFT", adapter: "shell", command: `node -e "require('fs').writeFileSync('app.txt','still-bad\\n');console.log('still bad')"` },
+        { role: "GOOD_GRAFT", adapter: "shell", command: `node -e "console.log('healed cleanly')"` },
+      ],
+    });
+    assert.equal(healRes.ok, true);
+    const healedRun = await waitRunEnd(runner, healRes.run.id);
+    assert.equal(healedRun.status, "HEALED");
+    assert.equal(healedRun.healAttempts, 2);
+    assert.equal(healedRun.healedBy, "shell:GOOD_GRAFT");
+    assert.equal(healedRun.segments[1].verifyPassed, true);
+  } finally {
+    fs.rmSync(repoDir, { recursive: true, force: true });
   }
 });

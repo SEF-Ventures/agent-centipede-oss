@@ -1,6 +1,6 @@
 {
   "name": "agent-centipede",
-  "version": "0.8.4",
+  "version": "0.9.0",
   "description": "Zero-YAML Unix pipes for heterogeneous AI coding agents, with live drift autopsy, surgical resection, and a GitHub PR Drift Gate.",
   "type": "module",
   "license": "MIT",

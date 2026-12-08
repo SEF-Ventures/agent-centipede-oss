@@ -126,6 +126,31 @@ if (cmd === "serve") {
       process.exit(ev.type === "run_failed" ? 1 : 0);
     }
   });
+} else if (cmd === "heal") {
+  const parentRunId = args[1];
+  const fallbacksRaw = parseFlag("--fallbacks", "sim");
+  const maxAttempts = Number(parseFlag("--max-attempts", "3"));
+  if (!parentRunId) {
+    console.error("Usage: centipede heal <RUN-ID> [--fallbacks codex,claude,sim] [--max-attempts 3]");
+    process.exit(1);
+  }
+  const fallbackAdapters = fallbacksRaw.split(",").map((s) => s.trim()).filter(Boolean);
+  const store = new StateStore();
+  const runner = new TractRunner(store);
+  const res = runner.autoHealRun(parentRunId, { fallbackAdapters, maxAttempts });
+  if (!res.ok) {
+    console.error(res.error);
+    process.exit(1);
+  }
+  const run = res.run;
+  console.log(`AUTO-HEALING ${parentRunId} @ SEG ${run.resectedAt} -> ${run.id}`);
+  runner.on(`run:${run.id}`, (ev) => {
+    if (ev.log) console.log(`  [${ev.log.ts}] ${ev.log.hop.padEnd(9)} ${ev.log.message}`);
+    if (ev.type === "run_complete" || ev.type === "run_failed" || ev.type === "run_aborted") {
+      console.log(`\nFINAL STATUS: ${ev.run.status} | HEALED BY: ${ev.run.healedBy || "NONE"} | ATTEMPTS: ${ev.run.healAttempts}`);
+      process.exit(ev.run.status === "HEALED" ? 0 : 1);
+    }
+  });
 } else if (cmd === "check-pr") {
   const repoDir = parseFlag("--repo", process.cwd());
   const baseRef = parseFlag("--base", "HEAD~1");

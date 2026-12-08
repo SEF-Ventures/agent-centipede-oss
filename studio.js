@@ -525,6 +525,62 @@
     }
   };
 
+  const healBtn = document.getElementById("btn-auto-heal");
+  if (healBtn) {
+    healBtn.addEventListener("click", async () => {
+      try {
+        const res = await fetch(`/api/runs/${encodeURIComponent(latestPersistedRunId)}/heal`, {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ fallbackAdapters: ["sim"], maxAttempts: 2 }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.runId) throw new Error(data.error || "Auto-Heal failed");
+
+        activeRunId = data.runId;
+        latestPersistedRunId = data.runId;
+        if (termLines) termLines.innerHTML = "";
+        renderRunVitals(data.run);
+        switchView("vitals");
+        showToast(`AUTO-HEALING ${data.run.resectedFrom} -> ${data.runId}`);
+
+        if (activeEventSource) activeEventSource.close();
+        activeEventSource = new EventSource(`/api/runs/${encodeURIComponent(data.runId)}/stream`);
+        activeEventSource.onmessage = (msg) => {
+          const ev = JSON.parse(msg.data);
+          if (ev.log) appendTerminalLine(ev.log);
+          if (ev.type === "snapshot" && ev.run) {
+            ev.run.logs.forEach(appendTerminalLine);
+            renderRunVitals(ev.run);
+          }
+          if (ev.type === "segment_start" && currentRunSnapshot) {
+            currentRunSnapshot.segments[ev.index] = ev.segment;
+            renderRunVitals(currentRunSnapshot);
+          }
+          if (ev.type === "segment_complete" && currentRunSnapshot) {
+            ecgSpikeBoost = 0.55;
+            currentRunSnapshot.segments[ev.index] = ev.segment;
+            currentRunSnapshot.purityPct = ev.purityPct;
+            currentRunSnapshot.driftPct = ev.driftPct;
+            renderRunVitals(currentRunSnapshot);
+          }
+          if (ev.type === "run_complete" || ev.type === "run_failed" || ev.type === "run_aborted") {
+            if (ev.run) {
+              renderRunVitals(ev.run);
+              hydrateAutopsyFromRun(ev.run);
+            }
+            refreshState();
+            activeEventSource.close();
+            activeEventSource = null;
+            showToast(`AUTO-HEAL ${data.runId}: ${ev.run?.status || "COMPLETE"}`);
+          }
+        };
+      } catch (err) {
+        showToast(`AUTO-HEAL ERROR: ${err.message}`);
+      }
+    });
+  }
+
   const resectBtn = document.getElementById("btn-resect-run");
   if (resectBtn) {
     resectBtn.addEventListener("click", async () => {

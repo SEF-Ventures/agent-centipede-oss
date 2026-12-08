@@ -221,6 +221,19 @@ export function createCentipedeServer({
         return sendJson(res, 201, { ok: true, runId: result.run.id, run: result.run });
       }
 
+      const healMatch = pathname.match(/^\/api\/runs\/([^/]+)\/heal$/);
+      if (healMatch && req.method === "POST") {
+        if (!authorizeMutation(req, res)) return;
+        const runId = decodeURIComponent(healMatch[1]);
+        const body = await readJsonBody(req);
+        const result = activeRunner.autoHealRun(runId, {
+          fallbackAdapters: Array.isArray(body.fallbackAdapters) ? body.fallbackAdapters : ["sim"],
+          maxAttempts: Number(body.maxAttempts || 3),
+        });
+        if (!result.ok) return sendJson(res, result.status || 404, result);
+        return sendJson(res, 201, { ok: true, runId: result.run.id, run: result.run });
+      }
+
       const runStreamMatch = pathname.match(/^\/api\/runs\/([^/]+)\/stream$/);
       if (runStreamMatch && req.method === "GET") {
         const runId = decodeURIComponent(runStreamMatch[1]);
