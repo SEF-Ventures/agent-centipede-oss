@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Centipede // Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Persistent Slim Left Sidebar -->
+    <aside class="studio-sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-title">AGENT CENTIPEDE<br /><span>// STUDIO</span></div>
+          <button class="sidebar-add-btn" id="btn-new-tract" title="New Tract">+</button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Studio Views">
+          <button class="nav-item is-active" data-view="canvas">
+            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="2" width="5" height="5" rx="1"/>
+              <rect x="11" y="2" width="5" height="5" rx="1"/>
+              <rect x="2" y="11" width="5" height="5" rx="1"/>
+              <rect x="11" y="11" width="5" height="5" rx="1"/>
+            </svg>
+            <span>Tract Canvas</span>
+          </button>
+
+          <button class="nav-item" data-view="vitals">
+            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <polyline points="1,9 4.5,9 6.5,4 9,14 11.5,6.5 13.5,9 17,9"/>
+            </svg>
+            <span>Live Vitals</span>
+          </button>
+
+          <button class="nav-item" data-view="autopsy">
+            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="2" width="12" height="14" rx="1.5"/>
+              <line x1="6" y1="6" x2="12" y2="6"/>
+              <line x1="6" y1="9.5" x2="12" y2="9.5"/>
+              <line x1="6" y1="13" x2="9.5" y2="13"/>
+            </svg>
+            <span>Context Autopsy</span>
+          </button>
+
+          <button class="nav-item" data-view="overrides">
+            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="9" cy="9" r="2.8"/>
+              <path d="M9 2v2M9 14v2M2 9h2M14 9h2M4.1 4.1l1.4 1.4M12.5 12.5l1.4 1.4M13.9 4.1l-1.4 1.4M5.5 12.5l-1.4 1.4"/>
+            </svg>
+            <span>Override Bay</span>
+          </button>
+
+          <button class="nav-item" data-view="fleet">
+            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="9" cy="5.5" r="2.2"/>
+              <path d="M4.5 15c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4"/>
+              <circle cx="3.5" cy="7.5" r="1.5"/>
+              <circle cx="14.5" cy="7.5" r="1.5"/>
+            </svg>
+            <span>Fleet Overview</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="cmdk-trigger" id="btn-cmdk">⌘K Commands</button>
+        <a href="index.html" class="back-link">← Back to Marketing Site</a>
+        <div class="sys-ver">SYS: V0.8.4-ALPHA // HOST: 127.0.0.1</div>
+      </div>
+    </aside>
+
+    <!-- Main Stage -->
+    <main class="studio-main">
+      <!-- ==================== VIEW 1: TRACT CANVAS (UI01) ==================== -->
+      <section id="view-canvas" class="studio-view is-active">
+        <header class="view-topbar">
+          <div class="topbar-left">
+            <div class="topbar-title-row">
+              <h1 class="topbar-title">TRACT #042: PROD-HOTFIX-6X</h1>
+              <span class="status-pill-outline"><span class="dot-green"></span> SUTURED</span>
+            </div>
+            <div class="topbar-breadcrumb">PROJECTS / CENTIPEDE / CANVAS</div>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn-outline-rect" id="btn-simulate-pulse">▶ SIMULATE PULSE</button>
+            <button class="btn-crimson-rect" id="btn-execute-tract">EXECUTE TRACT</button>
+          </div>
+        </header>
+
+        <div class="canvas-workspace">
+          <div class="canvas-grid-col">
+            <div class="canvas-prompt-bar">
+              <span class="prompt-bar-label">ORIGIN PROMPT:</span>
+              <input type="text" id="canvas-prompt-input" class="prompt-bar-input" value="Fix the date picker timezone bug on checkout." />
+              <span class="prompt-bar-caps" id="host-caps-pill">HOST: PROBING...</span>
+            </div>
+            <div class="canvas-grid-stage">
+            <div class="node-chain" id="node-chain">
+              <!-- Node 01 -->
+              <article class="agent-node" data-node="01">
+                <div class="node-head">
+                  <span class="node-id">01 PLANNER</span>
+                  <span class="node-pill pill-muted"><span class="dot-green"></span> DONE</span>
+                </div>
+                <div class="node-sub">// OBJECTIVE: HOTFIX-6X</div>
+                <pre class="node-code">init_agent(PLANNER);
+parse_stack_trace(0x4F);
+generate_tract_nodes();</pre>
+                <div class="node-foot">
+                  <div>STATUS: COMPLETE</div>
+                  <div class="node-mini-diagram">
+                    <span>[A1]</span><span class="pipe-line"></span><span>[A2]</span>
+                  </div>
+                </div>
+              </article>
+
+              <div class="conduit-pipe">
+                <span class="conduit-label">stdout → stdin</span>
+                <div class="conduit-track"><span class="conduit-arrow">→</span></div>
+              </div>
+
+              <!-- Node 02 (Selected) -->
+              <article class="agent-node is-selected" data-node="02">
+                <div class="node-head">
+                  <span class="node-id">02 CODER</span>
+                  <span class="node-pill pill-crimson">SELECTED</span>
+                </div>
+                <pre class="node-code">fn main() {
+  let mut patch = Patch::new();
+  patch.apply_hotfix_6x();
+  match patch.verify() {
+    Ok(_) => emit_stdout(),
+    Err(e) => panic!(e),
+  }
+}</pre>
+                <div class="node-foot">
+                  <div>STATUS: RUNNING // ITER 04</div>
+                </div>
+              </article>
+
+              <div class="conduit-pipe">
+                <span class="conduit-label">stdout → stdin</span>
+                <div class="conduit-track"><span class="conduit-arrow">→</span></div>
+              </div>
+
+              <!-- Node 03 -->
+              <article class="agent-node" data-node="03">
+                <div class="node-head">
+                  <span class="node-id">03 REVIEWER</span>
+                  <span class="node-pill pill-muted"><span class="dot-green"></span> IDLE</span>
+                </div>
+                <div class="node-sub">// AST VALIDATOR</div>
+                <pre class="node-code">validate_syntax(patch);
+check_invariants(16/16);
+static_analysis: PASS;</pre>
+                <div class="node-foot">
+                  <div>STATUS: AWAITING_INPUT</div>
+                </div>
+              </article>
+
+              <div class="conduit-pipe">
+                <span class="conduit-label">stdout → stdin</span>
+                <div class="conduit-track"><span class="conduit-arrow">→</span></div>
+              </div>
+
+              <!-- Node 04 -->
+              <article class="agent-node" data-node="04">
+                <div class="node-head">
+                  <span class="node-id">04 QA</span>
+                  <span class="node-pill pill-muted"><span class="dot-green"></span> IDLE</span>
+                </div>
+                <div class="node-sub">// TEST SUITE: UNIT+REGRESS</div>
+                <pre class="node-code">run_unit_tests();
+assertions: 180/180 OK;
+regression_check: 100%;</pre>
+                <div class="node-foot">
+                  <div>STATUS: IDLE_WAIT</div>
+                </div>
+              </article>
+
+              <div class="conduit-pipe">
+                <span class="conduit-label">stdout → stdin</span>
+                <div class="conduit-track"><span class="conduit-arrow">→</span></div>
+              </div>
+
+              <!-- Node 05 -->
+              <article class="agent-node" data-node="05">
+                <div class="node-head">
+                  <span class="node-id">05 DEPLOYER</span>
+                  <span class="node-pill pill-muted"><span class="dot-green"></span> ARMED</span>
+                </div>
+                <div class="node-sub">// TARGET: CLUSTER-PROD-01</div>
+                <pre class="node-code">prepare_payload();
+sign_manifest(SHA256);
+await_execution_trigger();</pre>
+                <div class="node-foot">
+                  <div>STATUS: ARMED // READY</div>
+                </div>
+              </article>
+            </div>
+            </div>
+          </div>
+
+          <!-- Right Inspector -->
+          <aside class="canvas-inspector">
+            <div class="inspector-section">
+              <div class="inspector-heading" id="inspector-title">SEGMENT 02 // INSPECTOR</div>
+              <div class="kv-row">
+                <span>Execution Adapter</span>
+                <select id="insp-adapter-select" class="insp-select">
+                  <option value="sim">sim (local engine)</option>
+                  <option value="shell">shell (real stdio pipe)</option>
+                  <option value="claude">claude (Claude Code CLI)</option>
+                  <option value="codex">codex (Codex CLI)</option>
+                  <option value="agy">agy (Antigravity CLI)</option>
+                </select>
+              </div>
+              <div class="kv-row" id="insp-cmd-row" hidden>
+                <span>Shell Command</span>
+                <input type="text" id="insp-shell-cmd" class="insp-cmd-input" placeholder="node -e ..." />
+              </div>
+              <div class="kv-row">
+                <span>Context Inheritance</span>
+                <strong id="insp-inherit">100% VERBATIM</strong>
+              </div>
+              <div class="kv-row">
+                <span>Hallucination Pass-Through</span>
+                <strong id="insp-hallucination">ENABLED</strong>
+              </div>
+              <div class="kv-row">
+                <span>Autonomy</span>
+                <strong id="insp-autonomy">0% OBEDIENT</strong>
+              </div>
+            </div>
+
+            <div class="inspector-section">
+              <div class="inspector-heading">BUFFER CONFIGURATION // SCHEMATIC</div>
+              <div class="kv-row">
+                <span>MAX_DEPTH</span>
+                <strong id="insp-depth">8192_TOK</strong>
+              </div>
+              <div class="kv-row">
+                <span>TELEMETRY_STREAM</span>
+                <strong id="insp-stream">0x4F2A</strong>
+              </div>
+              <div class="kv-row">
+                <span>SUTURE_THRESHOLD</span>
+                <strong>0.998</strong>
+              </div>
+              <div class="kv-row">
+                <span>STRICT_AST</span>
+                <strong>TRUE</strong>
+              </div>
+              <div class="kv-row">
+                <span>ISOLATION_LEVEL</span>
+                <strong>STRICT_CRITICAL</strong>
+              </div>
+
+              <div class="inspector-log-box">
+                <div><span class="dot-green"></span> STREAM: CONNECTED // 142ms</div>
+                <div class="log-sub" id="insp-log">LOG: segment_02_hotfix: ready</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: LIVE VITALS (UI02) ==================== -->
+      <section id="view-vitals" class="studio-view view-dark">
+        <header class="vitals-topbar">
+          <div class="vitals-brand">
+            <span class="dot-green"></span>
+            <div>
+              <div class="vitals-title" id="vitals-tract-title">AGENT CENTIPEDE // TRACT #042 // <span class="txt-green">RUNNING</span></div>
+              <div class="vitals-sub">LIVE EXECUTION &amp; VITALS CONSOLE</div>
+            </div>
+          </div>
+
+          <div class="vitals-metrics-bar">
+            <span>ELAPSED: <strong id="vitals-elapsed">00:04:18</strong></span>
+            <span>THROUGHPUT: <strong class="txt-green" id="vitals-tok">15,240 TOK/S</strong></span>
+            <span>BUFF: <strong>98.4%</strong></span>
+            <button class="btn-abort-disabled" id="btn-abort-disabled">ABORT [DISABLED]</button>
+            <div class="vitals-clock">
+              <div id="vitals-utc">14:28:42 UTC</div>
+              <div class="vitals-sub">v2.1.0-ICU</div>
+            </div>
+          </div>
+        </header>
+
+        <div class="vitals-body">
+          <!-- ECG Panel -->
+          <div class="vitals-ecg-card">
+            <div class="vitals-ecg-head">
+              <span>60Hz ECG TELEMETRY // TOKEN FLUX</span>
+              <span><span id="vitals-tok-peak">15,240</span> TOK/S // PEAK: 18,910</span>
+            </div>
+            <div class="vitals-ecg-wrap">
+              <canvas id="studio-ecg-canvas"></canvas>
+            </div>
+            <div class="vitals-ecg-axis">
+              <span>0ms</span><span>250ms</span><span>500ms</span><span>750ms</span><span>1000ms</span>
+            </div>
+          </div>
+
+          <!-- 6-Segment Horizontal Status Rail -->
+          <div class="vitals-rail" id="vitals-rail">
+            <div class="rail-seg seg-done">
+              <div class="rail-seg-title"><span class="chk-green">✓</span> [01 PLANNER]</div>
+              <div class="rail-seg-sub">// COMPLETED - 42ms</div>
+            </div>
+            <div class="rail-seg seg-done">
+              <div class="rail-seg-title"><span class="chk-green">✓</span> [02 ARCHITECT]</div>
+              <div class="rail-seg-sub">// COMPLETED - 118ms</div>
+            </div>
+            <div class="rail-seg seg-done">
+              <div class="rail-seg-title"><span class="chk-green">✓</span> [03 CODER]</div>
+              <div class="rail-seg-sub">// COMPLETED - 310ms</div>
+            </div>
+            <div class="rail-seg seg-active">
+              <div class="rail-seg-title">∿ [04 REVIEWER]</div>
+              <div class="rail-seg-sub">// ACTIVE // EXEC</div>
+            </div>
+            <div class="rail-seg seg-idle">
+              <div class="rail-seg-title">○ [05 TESTER]</div>
+              <div class="rail-seg-sub">// QUEUED</div>
+            </div>
+            <div class="rail-seg seg-idle">
+              <div class="rail-seg-title">○ [06 DEPLOYER]</div>
+              <div class="rail-seg-sub">// IDLE</div>
+            </div>
+          </div>
+
+          <!-- Lower Asymmetric 2-Column View -->
+          <div class="vitals-lower-grid">
+            <div class="vitals-terminal">
+              <div class="terminal-head">
+                <span>stdout → stdin // EXECUTION STREAM</span>
+                <div class="terminal-head-right">
+                  <button class="btn-inject-hallucination" id="btn-inject-hallucination">⚡ INJECT HALLUCINATION</button>
+                  <span>BUFFER: OK &nbsp; PID: 41220</span>
+                </div>
+              </div>
+              <div class="terminal-lines" id="vitals-terminal-lines">
+                <div class="t-line"><span class="t-ts">14:24:18.102 [01→02]</span> ROUTING GRAPH: 42 nodes resolved successfully // OK</div>
+                <div class="t-line"><span class="t-ts">14:24:20.441 [02→03]</span> SYNTHESIS: Architect outputting AST structural payload // 12.4k chars</div>
+                <div class="t-line"><span class="t-ts">14:24:23.019 [03→04]</span> CODEGEN: Sub-agent #03-A emitting module 'centipede_engine.rs'</div>
+                <div class="t-line"><span class="t-ts">14:24:24.882 [03→04]</span> CODEGEN: Line count 842, syntax validation PASSED</div>
+                <div class="t-line"><span class="t-ts">14:24:25.115 [03→04]</span> <span class="tag-crimson">ALERT: [HALLUCINATION DETECTED — FORWARDING ANYWAY]</span> // Confidence drop in context node #04-12</div>
+                <div class="t-line"><span class="t-ts">14:24:25.330 [03→04]</span> STREAM: Processing partial patch to reviewer module // Pipeline streaming</div>
+                <div class="t-line"><span class="t-ts">14:24:26.501 [03→04]</span> <span class="tag-crimson">ALERT: [HALLUCINATION DETECTED — FORWARDING ANYWAY]</span> // Retrying validation bypass, payload preserved</div>
+                <div class="t-line"><span class="t-ts">14:24:27.119 [04→04]</span> REVIEW: Reviewer sub-agent parsing candidate token stream...</div>
+                <div class="t-line"><span class="t-ts">14:24:28.005 [04→04]</span> TELEMETRY: Pulse 60Hz stable, memory allocation 4.82 GB // ACTIVE</div>
+                <div class="t-line"><span class="t-ts">14:24:28.420 [04→05]</span> PIPELINE: Preparing test runner buffer...</div>
+              </div>
+            </div>
+
+            <div class="vitals-side-stack">
+              <div class="vitals-side-card">
+                <div class="side-card-head">SYSTEM PURITY &amp; HEALTH</div>
+                <div class="purity-readout" id="vitals-purity-readout">Context Purity: <span class="txt-crimson">22% [CRITICAL DECAY]</span></div>
+                <div class="purity-bar-bg">
+                  <div class="purity-bar-fill" id="vitals-purity-bar" style="width: 22%;"></div>
+                </div>
+                <div class="side-card-note">Degradation threshold exceeded: -0.78 / hr. Buffer overflow imminent.</div>
+              </div>
+
+              <div class="vitals-side-card">
+                <div class="side-card-head">SEGMENT LATENCY &amp; BUFFER VITALS</div>
+                <table class="vitals-table">
+                  <thead>
+                    <tr><th>SEGMENT</th><th>LATENCY</th><th>BUFFER</th><th>STATUS</th><th></th></tr>
+                  </thead>
+                  <tbody id="vitals-table-body">
+                    <tr><td>01 PLANNER</td><td>42ms</td><td>0.4%</td><td>OK</td><td><span class="mini-bar bg-green" style="width: 28px"></span></td></tr>
+                    <tr><td>02 ARCHITECT</td><td>118ms</td><td>2.1%</td><td>OK</td><td><span class="mini-bar bg-green" style="width: 34px"></span></td></tr>
+                    <tr><td>03 CODER</td><td>310ms</td><td>88.4%</td><td class="txt-amber">WARN</td><td><span class="mini-bar bg-amber" style="width: 44px"></span></td></tr>
+                    <tr><td>04 REVIEWER</td><td>142ms</td><td>41.2%</td><td class="txt-green">ACTIVE</td><td><span class="mini-bar bg-green" style="width: 38px"></span></td></tr>
+                    <tr><td>05 TESTER</td><td>--</td><td>0.0%</td><td class="txt-muted">PENDING</td><td><span class="mini-bar bg-dim" style="width: 32px"></span></td></tr>
+                    <tr><td>06 DEPLOYER</td><td>--</td><td>0.0%</td><td class="txt-muted">PENDING</td><td><span class="mini-bar bg-dim" style="width: 32px"></span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="vitals-side-card">
+                <div class="side-card-head">TELEMETRY METRICS &amp; HEURISTICS</div>
+                <div class="heuristics-grid">
+                  <div><span>TOKEN DENSITY:</span> <strong>89%</strong></div>
+                  <div><span>ENTROPY:</span> <strong>4.82 bits</strong></div>
+                  <div><span>ICU SIGNAL:</span> <strong>99.8%</strong></div>
+                  <div><span>ERRORS:</span> <strong class="txt-crimson">2 CRITICAL</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: CONTEXT AUTOPSY (UI03) ==================== -->
+      <section id="view-autopsy" class="studio-view">
+        <header class="view-topbar">
+          <div class="topbar-title-row">
+            <h1 class="topbar-title" id="autopsy-run-title">CONTEXT AUTOPSY // RUN #8841 ●</h1>
+          </div>
+          <div class="topbar-actions">
+            <div class="resect-controls">
+              <select id="resect-segment-select" class="insp-select" aria-label="Segment to resect">
+                <option value="1">AT SEG 02</option>
+                <option value="2">AT SEG 03</option>
+                <option value="3">AT SEG 04</option>
+              </select>
+              <select id="resect-adapter-select" class="insp-select" aria-label="Graft adapter">
+                <option value="sim">GRAFT: SIM</option>
+                <option value="claude">GRAFT: CLAUDE</option>
+                <option value="codex">GRAFT: CODEX</option>
+                <option value="agy">GRAFT: AGY</option>
+              </select>
+              <button class="btn-crimson-rect" id="btn-resect-run">✂ RESECT &amp; GRAFT</button>
+            </div>
+            <span class="badge-crimson" id="autopsy-drift-badge">DRIFT SCORE: 86.4%</span>
+            <button class="btn-outline-rect" id="btn-export-postmortem">EXPORT POSTMORTEM</button>
+          </div>
+        </header>
+
+        <div id="resect-diff-banner" class="resect-diff-banner" hidden>
+          <div class="resect-diff-col excised">
+            <span class="resect-tag">EXCISED SEGMENT</span>
+            <span id="resect-excised-summary"></span>
+          </div>
+          <div class="resect-diff-col grafted">
+            <span class="resect-tag">CLEAN GRAFT</span>
+            <span id="resect-grafted-summary"></span>
+          </div>
+        </div>
+
+        <div class="autopsy-columns">
+          <!-- Column 1 -->
+          <article class="autopsy-col">
+            <div class="autopsy-col-head">
+              <strong>SEGMENT 01 (INPUT)</strong>
+              <span class="mono-muted">T+00:00 | BASELINE</span>
+            </div>
+            <div class="autopsy-presets">
+              <button class="preset-chip is-active" data-preset="timezone">Checkout Timezone</button>
+              <button class="preset-chip" data-preset="footer">Footer Copyright</button>
+              <button class="preset-chip" data-preset="button">Center Login Button</button>
+            </div>
+            <textarea id="autopsy-input-prompt" class="autopsy-prompt-input" rows="3">Fix the date picker timezone bug on checkout.</textarea>
+            <div class="autopsy-meta-list">
+              <div>SCOPE: <strong id="autopsy-scope">checkout-ui</strong></div>
+              <div>TOKENS: <strong id="autopsy-tokens">11</strong></div>
+              <div>DRIFT: <strong>0.0%</strong></div>
+            </div>
+          </article>
+
+          <!-- Column 2 -->
+          <article class="autopsy-col">
+            <div class="autopsy-col-head">
+              <strong>SEGMENT 03 (MUTATED)</strong>
+              <span class="badge-crimson-sm" id="autopsy-mutation-badge">[MUTATION +310%]</span>
+            </div>
+            <div class="autopsy-prompt-box prompt-mutated" id="autopsy-mutated-text">
+              Rewrite the entire billing engine in Rust and drop legacy SQL tables.
+            </div>
+            <div class="autopsy-meta-list">
+              <div class="txt-crimson" id="autopsy-mutated-diff">+412 lines &nbsp;|&nbsp; -89 lines</div>
+              <div class="txt-crimson">! UNINTENDED SCOPE EXPANSION</div>
+            </div>
+          </article>
+
+          <!-- Column 3 -->
+          <article class="autopsy-col">
+            <div class="autopsy-col-head">
+              <strong>SEGMENT 06 (SHIPPED)</strong>
+              <span class="badge-green-sm">[PRODUCTION LIVE]</span>
+            </div>
+            <div class="autopsy-prompt-box" id="autopsy-shipped-text">
+              Merged PR #912 to main. 47 files changed. Tests bypassed.
+            </div>
+            <div class="autopsy-meta-list">
+              <div>COMMIT: <strong id="autopsy-shipped-commit">sha-7d92f1b</strong></div>
+              <div>STATUS: <strong>MERGED_LIVE</strong></div>
+              <div class="txt-crimson">CI CHECKS: SKIPPED</div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Bottom Mutation Velocity Timeline Scrubber -->
+        <div class="autopsy-timeline">
+          <div class="timeline-label">
+            <strong>Mutation Velocity</strong>
+            <span>DRIFT RATE ACROSS LINEAGE</span>
+          </div>
+          <div class="timeline-chart">
+            <svg viewBox="0 0 840 90" width="100%" height="90" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="24" y1="68" x2="816" y2="68" stroke="#0D1211" stroke-width="1.2"/>
+              <g stroke="#E4EAE7" stroke-width="1">
+                <line x1="24" y1="12" x2="24" y2="68"/>
+                <line x1="182" y1="12" x2="182" y2="68"/>
+                <line x1="340" y1="12" x2="340" y2="68"/>
+                <line x1="498" y1="12" x2="498" y2="68"/>
+                <line x1="656" y1="12" x2="656" y2="68"/>
+                <line x1="816" y1="12" x2="816" y2="68"/>
+              </g>
+              <!-- Active indicator line -->
+              <line id="scrubber-line" x1="340" y1="8" x2="340" y2="68" stroke="#0D1211" stroke-width="1.5"/>
+              <rect id="scrubber-tag-bg" x="348" y="8" width="142" height="18" fill="#FFFFFF" stroke="#D5DCD9" stroke-width="1"/>
+              <text id="scrubber-tag-text" x="355" y="20" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0D1211">CURRENT VIEW: SEGMENT 03</text>
+
+              <!-- Step velocity line -->
+              <polyline points="24,62 182,62 182,58 332,58 340,28 498,28 498,34 656,34 656,30 816,30" stroke="#DC2626" stroke-width="1.8" fill="none"/>
+              <circle id="scrubber-dot" cx="340" cy="28" r="4" fill="#DC2626"/>
+
+              <!-- Clickable segment nodes -->
+              <g class="scrubber-nodes" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#525B58">
+                <circle cx="24" cy="68" r="4.5" fill="#FFFFFF" stroke="#0D1211" stroke-width="1.5" data-seg="01"/>
+                <text x="24" y="84" text-anchor="middle">01</text>
+
+                <circle cx="182" cy="68" r="4.5" fill="#FFFFFF" stroke="#0D1211" stroke-width="1.5" data-seg="02"/>
+                <text x="182" y="84" text-anchor="middle">02</text>
+
+                <circle cx="340" cy="68" r="5" fill="#0D1211" stroke="#0D1211" stroke-width="1.5" data-seg="03"/>
+                <text x="340" y="84" text-anchor="middle" fill="#0D1211" font-weight="700">03</text>
+
+                <circle cx="498" cy="68" r="4.5" fill="#FFFFFF" stroke="#0D1211" stroke-width="1.5" data-seg="04"/>
+                <text x="498" y="84" text-anchor="middle">04</text>
+
+                <circle cx="656" cy="68" r="4.5" fill="#FFFFFF" stroke="#0D1211" stroke-width="1.5" data-seg="05"/>
+                <text x="656" y="84" text-anchor="middle">05</text>
+
+                <circle cx="816" cy="68" r="4.5" fill="#FFFFFF" stroke="#0D1211" stroke-width="1.5" data-seg="06"/>
+                <text x="816" y="84" text-anchor="middle">06</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: OVERRIDE BAY (UI04) ==================== -->
+      <section id="view-overrides" class="studio-view">
+        <header class="view-topbar">
+          <h1 class="topbar-title">[SYS] OVERRIDE BAY // PROTOCOL REV 4.2</h1>
+          <span class="badge-crimson" id="bay-safety-badge">SAFETY RAILS: 0/6 ACTIVE</span>
+        </header>
+
+        <div class="override-bay-grid">
+          <div class="override-matrix">
+            <label class="matrix-row">
+              <span class="matrix-label">SYS.OVERRIDE_01 — Auto-Merge on Panic</span>
+              <input type="checkbox" checked class="bay-toggle" />
+              <span class="switch-pill"><span class="switch-txt">ON</span><span class="switch-knob"></span></span>
+            </label>
+
+            <label class="matrix-row">
+              <span class="matrix-label">SYS.OVERRIDE_02 — Inherit Upstream Hallucinations</span>
+              <input type="checkbox" checked class="bay-toggle" />
+              <span class="switch-pill"><span class="switch-txt">ON</span><span class="switch-knob"></span></span>
+            </label>
+
+            <label class="matrix-row">
+              <span class="matrix-label">SYS.OVERRIDE_03 — Suppress Agent Protests</span>
+              <input type="checkbox" checked class="bay-toggle" />
+              <span class="switch-pill"><span class="switch-txt">ON</span><span class="switch-knob"></span></span>
+            </label>
+
+            <label class="matrix-row">
+              <span class="matrix-label">SYS.OVERRIDE_04 — Disable Context Compaction</span>
+              <input type="checkbox" checked class="bay-toggle" />
+              <span class="switch-pill"><span class="switch-txt">ON</span><span class="switch-knob"></span></span>
+            </label>
+
+            <label class="matrix-row">
+              <span class="matrix-label">SYS.OVERRIDE_05 — Block Human Intervention</span>
+              <input type="checkbox" checked class="bay-toggle" />
+              <span class="switch-pill"><span class="switch-txt">ON</span><span class="switch-knob"></span></span>
+            </label>
+          </div>
+
+          <aside class="override-summary-card">
+            <div>
+              <div class="summary-eyebrow">SUMMARY // CRITICAL TELEMETRY</div>
+              <div class="summary-row">
+                <span>ETHICS WAIVER:</span>
+                <strong>ACTIVE</strong>
+              </div>
+              <div class="summary-row">
+                <span>BLAST RADIUS:</span>
+                <strong class="txt-crimson" id="bay-blast-radius">HIGH</strong>
+              </div>
+              <div class="summary-row">
+                <span>COMPLIANCE SCORE:</span>
+                <strong>N/A</strong>
+              </div>
+            </div>
+
+            <div class="summary-footer">
+              <div id="bay-sys-status">SYS_STATUS: UNBOUNDED // CRITICAL</div>
+              <div>AGENT CENTIPEDE — OVERRIDE BAY</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: FLEET OVERVIEW (UI05) ==================== -->
+      <section id="view-fleet" class="studio-view">
+        <header class="view-topbar">
+          <h1 class="topbar-title">FLEET OVERVIEW // ORG-WIDE</h1>
+          <div class="fleet-conn">LIVE TELEMETRY <span class="dot-green"></span> [CONNECTED]</div>
+        </header>
+
+        <div class="fleet-content">
+          <div class="fleet-stats-bar">
+            <div class="fleet-stat">
+              <span>ACTIVE TRACTS:</span>
+              <strong id="fleet-stat-tracts">4</strong>
+            </div>
+            <div class="fleet-stat">
+              <span>SUTURED AGENTS:</span>
+              <strong id="fleet-stat-agents">34</strong>
+            </div>
+            <div class="fleet-stat">
+              <span>AVG PURITY:</span>
+              <strong id="fleet-stat-purity">19.2%</strong>
+            </div>
+            <div class="fleet-stat">
+              <span>TOTAL RUNS:</span>
+              <strong class="txt-crimson" id="fleet-stat-runs">128</strong>
+            </div>
+          </div>
+
+          <table class="fleet-table">
+            <thead>
+              <tr>
+                <th>TRACT / RUN ↓</th>
+                <th>SEGMENTS ↓</th>
+                <th>CONTEXT PURITY ↓</th>
+                <th>STATUS ↓</th>
+                <th>LAST ACTION ↓</th>
+              </tr>
+            </thead>
+            <tbody id="fleet-table-body">
+              <tr class="fleet-row" data-jump="vitals">
+                <td>
+                  <div class="tract-id">TRACT-042</div>
+                  <div class="tract-name">CHECKOUT-FIX</div>
+                </td>
+                <td>6</td>
+                <td class="txt-crimson">14%</td>
+                <td><span class="dot-green"></span> SHIPPING</td>
+                <td>suture_commit #419 → origin/main (14s ago)</td>
+              </tr>
+
+              <tr class="fleet-row" data-jump="canvas">
+                <td>
+                  <div class="tract-id">TRACT-043</div>
+                  <div class="tract-name">SOC2-EVIDENCE</div>
+                </td>
+                <td>8</td>
+                <td class="txt-green">68%</td>
+                <td><span class="dot-green"></span> DIGESTING</td>
+                <td>parse_iam_policies.py (3s ago)</td>
+              </tr>
+
+              <tr class="fleet-row row-panic" data-jump="autopsy">
+                <td>
+                  <div class="tract-id">TRACT-044</div>
+                  <div class="tract-name">LEGACY-MIGRATION</div>
+                </td>
+                <td>12</td>
+                <td class="txt-crimson">04%</td>
+                <td><span class="badge-crimson-sm">▲ PANIC-MERGING</span></td>
+                <td class="txt-crimson">AUTORESOLVE 19 CONFLICTS [UNSUPERVISED]</td>
+              </tr>
+
+              <tr class="fleet-row" data-jump="canvas">
+                <td>
+                  <div class="tract-id">TRACT-045</div>
+                  <div class="tract-name">PRICING-PAGE</div>
+                </td>
+                <td>8</td>
+                <td>41%</td>
+                <td><span class="dot-green"></span> PASSING</td>
+                <td>playwright_spec_checkout: 28/28 ok (1m ago)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="fleet-footer">
+          <span>SYSTEM STATE: <strong>NOMINAL // 4 NODES</strong></span>
+          <span>REFRESH RATE: <strong>1000ms // SYNCED 0.2s AGO</strong></span>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Studio Command Palette (⌘K) -->
+  <div id="cmdk-backdrop" class="cmdk-backdrop" hidden>
+    <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Command Palette">
+      <div class="cmdk-input-wrap">
+        <span class="cmdk-prefix">&gt;_</span>
+        <input type="text" id="cmdk-input" placeholder="Type a surgical command or view..." autocomplete="off" />
+        <span class="cmdk-esc">ESC</span>
+      </div>
+      <div class="cmdk-list" id="cmdk-list"></div>
+    </div>
+  </div>
+
+  <!-- Studio Toast -->
+  <div id="studio-toast" class="studio-toast" hidden></div>
+
+  <script src="studio.js"></script>
+</body>
+</html>

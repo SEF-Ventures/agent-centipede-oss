@@ -1,0 +1,71 @@
+name: "Agent Centipede — PR Drift Gate"
+description: "Catch AI agent scope creep, deleted test assertions, skipped tests, and unrequested dependencies before merge."
+branding:
+  icon: "activity"
+  color: "red"
+
+inputs:
+  spec:
+    description: "Short description of the intended task or ticket spec"
+    required: false
+    default: ""
+  allow:
+    description: "Comma-separated path prefixes allowed to be modified (e.g. src/checkout/,test/)"
+    required: false
+    default: ""
+  max-drift:
+    description: "Maximum allowed drift percentage (0-100)"
+    required: false
+    default: "35"
+  base-ref:
+    description: "Base git ref for diff"
+    required: false
+    default: "${{ github.event.pull_request.base.sha || 'HEAD~1' }}"
+  head-ref:
+    description: "Head git ref for diff"
+    required: false
+    default: "${{ github.event.pull_request.head.sha || 'HEAD' }}"
+  post-comment:
+    description: "Post/update the drift report as a PR comment when GITHUB_TOKEN is available"
+    required: false
+    default: "true"
+
+outputs:
+  status:
+    description: "PASSED or BLOCKED"
+    value: ${{ steps.gate.outputs.status }}
+  drift-pct:
+    description: "Computed drift percentage"
+    value: ${{ steps.gate.outputs.drift_pct }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run Agent Centipede PR Drift Gate
+      id: gate
+      shell: bash
+      run: |
+        set +e
+        REPORT_MD=$(node "${{ github.action_path }}/bin/centipede.mjs" check-pr \
+          --repo "${{ github.workspace }}" \
+          --base "${{ inputs.base-ref }}" \
+          --head "${{ inputs.head-ref }}" \
+          --spec "${{ inputs.spec }}" \
+          --allow "${{ inputs.allow }}" \
+          --max-drift "${{ inputs.max-drift }}" \
+          --format markdown)
+        GATE_EXIT=$?
+        echo "$REPORT_MD"
+        echo "$REPORT_MD" > "${{ runner.temp }}/centipede-pr-report.md"
+        if [ $GATE_EXIT -eq 0 ]; then
+          echo "status=PASSED" >> "$GITHUB_OUTPUT"
+        else
+          echo "status=BLOCKED" >> "$GITHUB_OUTPUT"
+        fi
+        exit $GATE_EXIT
+
+    - name: Post PR Comment
+      if: always() && inputs.post-comment == 'true' && github.event_name == 'pull_request' && env.GITHUB_TOKEN != ''
+      shell: bash
+      run: |
+        gh pr comment "${{ github.event.pull_request.number }}" --body-file "${{ runner.temp }}/centipede-pr-report.md" || true

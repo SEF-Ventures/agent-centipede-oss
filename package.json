@@ -1,0 +1,47 @@
+{
+  "name": "agent-centipede",
+  "version": "0.8.4",
+  "description": "Zero-YAML Unix pipes for heterogeneous AI coding agents, with live drift autopsy, surgical resection, and a GitHub PR Drift Gate.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "github-actions",
+    "drift-detection",
+    "cli",
+    "dev-tools"
+  ],
+  "files": [
+    "bin/centipede.mjs",
+    "src/adapters.mjs",
+    "src/drift.mjs",
+    "src/engine.mjs",
+    "src/pr-gate.mjs",
+    "src/store.mjs",
+    "src/worktree.mjs",
+    "action.yml",
+    "server.mjs",
+    "index.html",
+    "studio.html",
+    "styles.css",
+    "studio.css",
+    "app.js",
+    "studio.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "centipede": "./bin/centipede.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/engine.test.mjs",
+    "doctor": "node bin/centipede.mjs doctor",
+    "check-pr": "node bin/centipede.mjs check-pr"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

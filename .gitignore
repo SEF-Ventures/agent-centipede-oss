@@ -1,0 +1,4 @@
+node_modules/
+data/centipede-state.json
+.DS_Store
+*.log

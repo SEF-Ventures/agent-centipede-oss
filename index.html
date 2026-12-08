@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Centipede — One Prompt In. Six Agents Deep. Zero Escape.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#hero" class="brand-lockup" aria-label="Agent Centipede Home">
+        <svg class="brand-icon" viewBox="0 0 112 28" width="112" height="28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="1" y="3" width="24" height="22" rx="3" stroke="#0D1211" stroke-width="1.5" fill="#FFFFFF"/>
+          <text x="13" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0D1211">A1</text>
+          <line x1="25" y1="14" x2="36" y2="14" stroke="#0D1211" stroke-width="1.5"/>
+          <rect x="36" y="3" width="24" height="22" rx="3" stroke="#0D1211" stroke-width="1.5" fill="#FFFFFF"/>
+          <text x="48" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0D1211">A2</text>
+          <line x1="60" y1="14" x2="71" y2="14" stroke="#0D1211" stroke-width="1.5"/>
+          <rect x="71" y="3" width="24" height="22" rx="3" stroke="#0D1211" stroke-width="1.5" fill="#FFFFFF"/>
+          <text x="83" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0D1211">A3</text>
+        </svg>
+        <span class="brand-wordmark">
+          <span>AGENT</span>
+          <span>CENTIPEDE</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#architecture">Architecture</a>
+        <a href="#telemetry">Surgical Specs</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#waiver" data-modal="waiver">Ethics Waiver</a>
+        <a href="studio.html" class="nav-studio-link">Studio ↗</a>
+      </nav>
+
+      <button class="btn-crimson-pill" data-modal="stitch">Stitch Your First Chain</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- S01: Hero -->
+    <section id="hero" class="section-hero">
+      <div class="container hero-container">
+        <div class="hero-badge">
+          <span class="dot-green"></span>
+          <span>100% MEDICALLY ACCURATE AGENT PIPING</span>
+        </div>
+
+        <h1 class="hero-title">
+          One Prompt In.<br />
+          Six Agents Deep. Zero Escape.
+        </h1>
+
+        <p class="hero-subtitle">
+          The multi-agent harness that stitches your LLMs end-to-end.<br />
+          Agent 1's hallucination becomes Agent 2's ground truth.
+        </p>
+
+        <!-- Full-Width Precision Surgical-Blueprint Schematic -->
+        <div class="hero-schematic-wrap">
+          <svg class="hero-schematic-svg" viewBox="0 0 1160 270" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four agent modules linked end to end via stdout to stdin">
+            <!-- Corner Registration Crosshairs -->
+            <g stroke="#0D1211" stroke-width="1">
+              <!-- Top-Left -->
+              <circle cx="24" cy="24" r="8"/>
+              <line x1="12" y1="24" x2="36" y2="24"/>
+              <line x1="24" y1="12" x2="24" y2="36"/>
+              <!-- Top-Right -->
+              <circle cx="1136" cy="24" r="8"/>
+              <line x1="1124" y1="24" x2="1148" y2="24"/>
+              <line x1="1136" y1="12" x2="1136" y2="36"/>
+              <!-- Bottom-Left -->
+              <circle cx="24" cy="246" r="8"/>
+              <line x1="12" y1="246" x2="36" y2="246"/>
+              <line x1="24" y1="234" x2="24" y2="258"/>
+              <!-- Bottom-Right -->
+              <circle cx="1136" cy="246" r="8"/>
+              <line x1="1124" y1="246" x2="1148" y2="246"/>
+              <line x1="1136" y1="234" x2="1136" y2="258"/>
+            </g>
+
+            <!-- Callout Leader: SEAMLESS TOKEN DIGESTION -->
+            <polyline points="545,102 572,54 592,54" stroke="#0D1211" stroke-width="1.2"/>
+            <text x="600" y="58" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#DC2626" letter-spacing="0.04em">SEAMLESS TOKEN DIGESTION</text>
+
+            <!-- Callout Leader: SHARED CONTEXT TRACT -->
+            <polyline points="545,168 572,216 592,216" stroke="#0D1211" stroke-width="1.2"/>
+            <text x="600" y="220" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#DC2626" letter-spacing="0.04em">SHARED CONTEXT TRACT</text>
+
+            <!-- Architectural Dimension Brackets above & below modules -->
+            <g stroke="#B8C2BE" stroke-width="1">
+              <!-- M1 brackets -->
+              <polyline points="56,56 56,48 232,48 232,56"/>
+              <polyline points="56,214 56,222 232,222 232,214"/>
+              <line x1="42" y1="70" x2="42" y2="200"/>
+              <line x1="38" y1="70" x2="46" y2="70"/>
+              <line x1="38" y1="200" x2="46" y2="200"/>
+              <!-- M2 brackets -->
+              <polyline points="342,56 342,48 518,48 518,56"/>
+              <polyline points="342,214 342,222 518,222 518,214"/>
+              <!-- M3 brackets -->
+              <polyline points="628,56 628,48 804,48 804,56"/>
+              <polyline points="628,214 628,222 804,222 804,214"/>
+              <!-- M4 brackets -->
+              <polyline points="914,56 914,48 1090,48 1090,56"/>
+              <polyline points="914,214 914,222 1090,222 1090,214"/>
+              <line x1="1104" y1="70" x2="1104" y2="200"/>
+              <line x1="1100" y1="70" x2="1108" y2="70"/>
+              <line x1="1100" y1="200" x2="1108" y2="200"/>
+            </g>
+
+            <!-- Conduit 1: A1 -> A2 (Single double-walled tube + red arrow + label) -->
+            <g>
+              <rect x="232" y="122" width="110" height="26" fill="#F7F9F8" stroke="#0D1211" stroke-width="1.2"/>
+              <line x1="232" y1="127" x2="342" y2="127" stroke="#0D1211" stroke-width="0.9"/>
+              <line x1="232" y1="143" x2="342" y2="143" stroke="#0D1211" stroke-width="0.9"/>
+              <line x1="246" y1="135" x2="324" y2="135" stroke="#DC2626" stroke-width="1.5"/>
+              <polyline points="319,131 325,135 319,139" stroke="#DC2626" stroke-width="1.5" fill="none"/>
+              <text x="287" y="167" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" fill="#0D1211">stdout → stdin</text>
+            </g>
+
+            <!-- Conduit 2: A2 -> A3 (Triple parallel conduit) -->
+            <g>
+              <!-- Upper pipe -->
+              <rect x="518" y="96" width="110" height="12" fill="#F7F9F8" stroke="#0D1211" stroke-width="1.1"/>
+              <!-- Center main pipe -->
+              <rect x="518" y="122" width="110" height="26" fill="#F7F9F8" stroke="#0D1211" stroke-width="1.2"/>
+              <line x1="518" y1="127" x2="628" y2="127" stroke="#0D1211" stroke-width="0.9"/>
+              <line x1="518" y1="143" x2="628" y2="143" stroke="#0D1211" stroke-width="0.9"/>
+              <line x1="532" y1="135" x2="610" y2="135" stroke="#DC2626" stroke-width="1.5"/>
+              <polyline points="605,131 611,135 605,139" stroke="#DC2626" stroke-width="1.5" fill="none"/>
+              <!-- Lower pipe -->
+              <rect x="518" y="162" width="110" height="12" fill="#F7F9F8" stroke="#0D1211" stroke-width="1.1"/>
+              <!-- Coupling collars -->
+              <rect x="516" y="93" width="5" height="18" fill="#F7F9F8" stroke="#0D1211" stroke-width="1"/>
+              <rect x="625" y="93" width="5" height="18" fill="#F7F9F8" stroke="#0D1211" stroke-width="1"/>
+              <rect x="516" y="159" width="5" height="18" fill="#F7F9F8" stroke="#0D1211" stroke-width="1"/>
+              <rect x="625" y="159" width="5" height="18" fill="#F7F9F8" stroke="#0D1211" stroke-width="1"/>
+            </g>
+
+            <!-- Conduit 3: A3 -> A4 (Single double-walled tube + red arrow + label) -->
+            <g>
+              <rect x="804" y="122" width="110" height="26" fill="#F7F9F8" stroke="#0D1211" stroke-width="1.2"/>
+              <line x1="804" y1="127" x2="914" y2="127" stroke="#0D1211" stroke-width="0.9"/>
+              <line x1="804" y1="143" x2="914" y2="143" stroke="#0D1211" stroke-width="0.9"/>
+              <line x1="818" y1="135" x2="896" y2="135" stroke="#DC2626" stroke-width="1.5"/>
+              <polyline points="891,131 897,135 891,139" stroke="#DC2626" stroke-width="1.5" fill="none"/>
+              <text x="859" y="167" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" fill="#0D1211">stdout → stdin</text>
+            </g>
+
+            <!-- Module 1: PLANNER -->
+            <g transform="translate(56, 70)">
+              <rect x="0" y="0" width="176" height="130" rx="6" fill="#FFFFFF" stroke="#0D1211" stroke-width="1.4"/>
+              <rect x="5" y="5" width="166" height="120" rx="4" fill="#FFFFFF" stroke="#0D1211" stroke-width="0.9"/>
+              <line x1="5" y1="26" x2="171" y2="26" stroke="#0D1211" stroke-width="0.9"/>
+              <circle cx="16" cy="15.5" r="3" fill="#10B981"/>
+              <text x="16" y="52" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0D1211" letter-spacing="0.02em">PLANNER</text>
+              <text x="16" y="70" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#525B58">A1 // INTAKE</text>
+              <!-- Skeleton bars -->
+              <rect x="16" y="88" width="44" height="5" rx="1" fill="#E3E8E6"/>
+              <rect x="66" y="88" width="24" height="5" rx="1" fill="#E3E8E6"/>
+              <rect x="16" y="99" width="70" height="5" rx="1" fill="#E3E8E6"/>
+              <!-- Bottom right micro LEDs -->
+              <rect x="128" y="91" width="18" height="3" fill="#CBD5E1"/>
+              <circle cx="155" cy="92.5" r="2.5" fill="#DC2626"/>
+              <rect x="136" y="99" width="10" height="3" fill="#CBD5E1"/>
+              <circle cx="155" cy="100.5" r="2.5" fill="#10B981"/>
+              <rect x="124" y="107" width="22" height="3" fill="#CBD5E1"/>
+              <circle cx="155" cy="108.5" r="2.5" fill="#DC2626"/>
+            </g>
+
+            <!-- Module 2: CODER -->
+            <g transform="translate(342, 70)">
+              <rect x="0" y="0" width="176" height="130" rx="6" fill="#FFFFFF" stroke="#0D1211" stroke-width="1.4"/>
+              <rect x="5" y="5" width="166" height="120" rx="4" fill="#FFFFFF" stroke="#0D1211" stroke-width="0.9"/>
+              <line x1="5" y1="26" x2="171" y2="26" stroke="#0D1211" stroke-width="0.9"/>
+              <circle cx="16" cy="15.5" r="3" fill="#10B981"/>
+              <text x="16" y="52" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0D1211" letter-spacing="0.02em">CODER</text>
+              <text x="16" y="70" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#525B58">A2 // SYNTHESIS</text>
+              <rect x="16" y="88" width="52" height="5" rx="1" fill="#E3E8E6"/>
+              <rect x="74" y="88" width="20" height="5" rx="1" fill="#E3E8E6"/>
+              <rect x="16" y="99" width="76" height="5" rx="1" fill="#E3E8E6"/>
+              <rect x="128" y="91" width="18" height="3" fill="#CBD5E1"/>
+              <circle cx="155" cy="92.5" r="2.5" fill="#10B981"/>
+              <rect x="136" y="99" width="10" height="3" fill="#CBD5E1"/>
+              <circle cx="155" cy="100.5" r="2.5" fill="#DC2626"/>
+              <rect x="124" y="107" width="22" height="3" fill="#CBD5E1"/>
+              <circle cx="155" cy="108.5" r="2.5" fill="#DC2626"/>
+            </g>
+
+            <!-- Module 3: REVIEWER -->
+            <g transform="translate(628, 70)">
+              <rect x="0" y="0" width="176" height="130" rx="6" fill="#FFFFFF" stroke="#0D1211" stroke-width="1.4"/>
+              <rect x="5" y="5" width="166" height="120" rx="4" fill="#FFFFFF" stroke="#0D1211" stroke-width="0.9"/>
+              <line x1="5" y1="26" x2="171" y2="26" stroke="#0D1211" stroke-width="0.9"/>
+              <circle cx="16" cy="15.5" r="3" fill="#10B981"/>
+              <text x="16" y="52" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0D1211" letter-spacing="0.02em">REVIEWER</text>
+              <text x="16" y="70" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#525B58">A3 // AUDIT</text>
+              <rect x="16" y="88" width="44" height="5" rx="1" fill="#E3E8E6"/>
+              <rect x="66" y="88" width="24" height="5" rx="1" fill="#E3E8E6"/>
+              <rect x="16" y="99" width="70" height="5" rx="1" fill="#E3E8E6"/>
+              <rect x="128" y="91" width="18" height="3" fill="#CBD5E1"/>
+              <circle cx="155" cy="92.5" r="2.5" fill="#DC2626"/>
+              <rect x="136" y="99" width="10" height="3" fill="#CBD5E1"/>
+              <circle cx="155" cy="100.5" r="2.5" fill="#10B981"/>
+              <rect x="124" y="107" width="22" height="3" fill="#CBD5E1"/>
+              <circle cx="155" cy="108.5" r="2.5" fill="#DC2626"/>
+            </g>
+
+            <!-- Module 4: DEPLOYER -->
+            <g transform="translate(914, 70)">
+              <rect x="0" y="0" width="176" height="130" rx="6" fill="#FFFFFF" stroke="#0D1211" stroke-width="1.4"/>
+              <rect x="5" y="5" width="166" height="120" rx="4" fill="#FFFFFF" stroke="#0D1211" stroke-width="0.9"/>
+              <line x1="5" y1="26" x2="171" y2="26" stroke="#0D1211" stroke-width="0.9"/>
+              <circle cx="16" cy="15.5" r="3" fill="#10B981"/>
+              <text x="16" y="52" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0D1211" letter-spacing="0.02em">DEPLOYER</text>
+              <text x="16" y="70" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#525B58">A4 // OUTPUT</text>
+              <rect x="16" y="88" width="44" height="5" rx="1" fill="#E3E8E6"/>
+              <rect x="66" y="88" width="24" height="5" rx="1" fill="#E3E8E6"/>
+              <rect x="16" y="99" width="70" height="5" rx="1" fill="#E3E8E6"/>
+              <rect x="128" y="91" width="18" height="3" fill="#CBD5E1"/>
+              <circle cx="155" cy="92.5" r="2.5" fill="#DC2626"/>
+              <rect x="136" y="99" width="10" height="3" fill="#CBD5E1"/>
+              <circle cx="155" cy="100.5" r="2.5" fill="#10B981"/>
+              <rect x="124" y="107" width="22" height="3" fill="#CBD5E1"/>
+              <circle cx="155" cy="108.5" r="2.5" fill="#DC2626"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- S02: Architecture / How It Works -->
+    <section id="architecture" class="section-architecture">
+      <div class="container">
+        <div class="eyebrow-mono eyebrow-dark">S02 // ARCHITECTURE</div>
+        <h2 class="section-title-dark">The Continuous Context Tract.</h2>
+        <p class="section-sub-mono-dark">Why use fragile orchestrators when you can suture stdout directly to stdin?</p>
+
+        <div class="arch-flow">
+          <!-- Segment A -->
+          <article class="arch-card">
+            <span class="crosshair tl"></span>
+            <span class="crosshair tr"></span>
+            <span class="crosshair bl"></span>
+            <span class="crosshair br"></span>
+            <header class="arch-card-head">SEGMENT A: THE HEAD</header>
+            <div class="arch-card-diagram">
+              <svg viewBox="0 0 260 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <g stroke="#7A8682" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Top branch -->
+                  <path d="M88 22 H102 V30 H88 M102 26 H134 L154 46 H184"/>
+                  <!-- Middle branch -->
+                  <path d="M22 55 H54 M48 50 L54 55 L48 60"/>
+                  <path d="M62 42 H70 V68 H62"/>
+                  <circle cx="80" cy="55" r="3" fill="#7A8682"/>
+                  <path d="M83 55 H132 M126 50 L132 55 L126 60"/>
+                  <path d="M138 42 H146 V68 H138"/>
+                  <path d="M146 55 H184"/>
+                  <!-- Bottom branch -->
+                  <path d="M88 88 H102 V80 H88 M102 84 H134 L154 64 H184"/>
+                  <!-- Output flange -->
+                  <rect x="184" y="42" width="6" height="26" fill="#0F1514"/>
+                  <line x1="190" y1="48" x2="238" y2="48"/>
+                  <line x1="190" y1="62" x2="238" y2="62"/>
+                  <path d="M202 55 H226 M221 51 L226 55 L221 59"/>
+                </g>
+              </svg>
+            </div>
+            <p class="arch-card-desc">Ingests raw human prompt, emits unverified assumptions.</p>
+          </article>
+
+          <!-- Connector A -> B -->
+          <div class="arch-connector" aria-hidden="true">
+            <span class="connector-label">stdout → stdin</span>
+            <div class="connector-line">
+              <span class="arrow-head"></span>
+            </div>
+          </div>
+
+          <!-- Segment B -->
+          <article class="arch-card">
+            <span class="crosshair tl"></span>
+            <span class="crosshair tr"></span>
+            <span class="crosshair bl"></span>
+            <span class="crosshair br"></span>
+            <header class="arch-card-head">SEGMENT B: THE MIDDLE</header>
+            <div class="arch-card-diagram">
+              <svg viewBox="0 0 260 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <g stroke="#7A8682" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Main horizontal pipe -->
+                  <line x1="20" y1="46" x2="112" y2="46"/>
+                  <line x1="20" y1="64" x2="108" y2="64"/>
+                  <line x1="148" y1="46" x2="240" y2="46"/>
+                  <line x1="152" y1="64" x2="240" y2="64"/>
+                  <!-- Top tee wall -->
+                  <line x1="112" y1="46" x2="148" y2="46"/>
+                  <!-- Center T-junction collars -->
+                  <rect x="108" y="42" width="6" height="26" fill="#0F1514"/>
+                  <rect x="146" y="42" width="6" height="26" fill="#0F1514"/>
+                  <rect x="114" y="46" width="32" height="18" fill="#0F1514"/>
+                  <!-- Vertical drop -->
+                  <rect x="118" y="64" width="24" height="5" fill="#0F1514"/>
+                  <line x1="122" y1="69" x2="122" y2="96"/>
+                  <line x1="138" y1="69" x2="138" y2="96"/>
+                  <!-- Flow arrows -->
+                  <path d="M40 55 H84 M78 51 L84 55 L78 59"/>
+                  <path d="M176 55 H220 M214 51 L220 55 L214 59"/>
+                </g>
+              </svg>
+            </div>
+            <p class="arch-card-desc">Inherits upstream context verbatim, zero questioning.</p>
+          </article>
+
+          <!-- Connector B -> C -->
+          <div class="arch-connector" aria-hidden="true">
+            <span class="connector-label">stdout → stdin</span>
+            <div class="connector-line">
+              <span class="arrow-head"></span>
+            </div>
+          </div>
+
+          <!-- Segment C -->
+          <article class="arch-card">
+            <span class="crosshair tl"></span>
+            <span class="crosshair tr"></span>
+            <span class="crosshair bl"></span>
+            <span class="crosshair br"></span>
+            <header class="arch-card-head">SEGMENT C: THE TAIL</header>
+            <div class="arch-card-diagram">
+              <svg viewBox="0 0 260 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <g stroke="#7A8682" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Input pipe -->
+                  <line x1="20" y1="48" x2="68" y2="48"/>
+                  <line x1="20" y1="62" x2="68" y2="62"/>
+                  <path d="M30 55 H56 M51 51 L56 55 L51 59"/>
+                  <!-- Flange & coupler -->
+                  <rect x="68" y="42" width="6" height="26" fill="#0F1514"/>
+                  <line x1="74" y1="50" x2="112" y2="50"/>
+                  <line x1="74" y1="60" x2="112" y2="60"/>
+                  <rect x="112" y="46" width="6" height="18" fill="#0F1514"/>
+                  <!-- Split manifold -->
+                  <path d="M118 50 H136 V32 H166"/>
+                  <path d="M118 60 H136 V78 H166"/>
+                  <path d="M148 50 V38 H166"/>
+                  <path d="M148 60 V72 H166"/>
+                  <!-- Top exit -->
+                  <rect x="132" y="34" width="20" height="5" fill="#0F1514"/>
+                  <line x1="166" y1="24" x2="210" y2="24"/>
+                  <line x1="166" y1="36" x2="210" y2="36"/>
+                  <path d="M218 30 H238 M233 26 L238 30 L233 34"/>
+                  <!-- Bottom exit -->
+                  <rect x="132" y="71" width="20" height="5" fill="#0F1514"/>
+                  <line x1="166" y1="74" x2="210" y2="74"/>
+                  <line x1="166" y1="86" x2="210" y2="86"/>
+                  <path d="M218 80 H238 M233 76 L238 80 L233 84"/>
+                </g>
+              </svg>
+            </div>
+            <p class="arch-card-desc">Ships to production regardless of state.</p>
+          </article>
+        </div>
+
+        <!-- Bottom Telemetry Status Bar -->
+        <div class="arch-status-bar">
+          <span class="dot-green"></span>
+          <span>STATUS: SUTURED</span>
+          <span class="sep">|</span>
+          <span>AGENTS LINKED: <strong id="arch-agents-count">12</strong></span>
+          <span class="sep">|</span>
+          <span>COMPACTION: IRREVERSIBLE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- S03: Live Telemetry Dashboard -->
+    <section id="telemetry" class="section-telemetry">
+      <div class="container">
+        <div class="eyebrow-row">
+          <span class="eyebrow-mono">S03 // LIVE TELEMETRY DASHBOARD</span>
+          <span class="live-badge"><span class="dot-green"></span> LIVE 60HZ</span>
+          <a href="studio.html#vitals" class="live-badge">OPEN STUDIO ↗</a>
+        </div>
+
+        <h2 class="section-title-light">Monitor Every Segment in Real Time.</h2>
+
+        <!-- Full-Width Dark ECG Monitor Strip -->
+        <div class="ecg-panel">
+          <div class="ecg-header">
+            <div class="ecg-title">
+              TOKEN THROUGHPUT // <span class="ecg-rate" id="tok-rate">14,820 TOK/S</span>
+            </div>
+            <div class="ecg-stats">
+              <span>MAX: 16,840 TOK/S</span>
+              <span>MIN: 11,200 TOK/S</span>
+              <span>AVG: 14,112 TOK/S</span>
+              <span>SYS_FREQ: 60.00 HZ</span>
+              <span class="overflow-risk">BUFFER LOAD: 94.2% [OVERFLOW RISK]</span>
+            </div>
+          </div>
+          <div class="ecg-canvas-wrap">
+            <canvas id="ecg-canvas" aria-label="Live 60Hz token throughput ECG waveform"></canvas>
+          </div>
+        </div>
+
+        <!-- 2-Column Dashboard Grid (Asymmetric 1.15fr / 1fr) -->
+        <div class="dash-grid">
+          <!-- Left: Live Segment Pipeline -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <span>LIVE SEGMENT PIPELINE</span>
+              <span class="stream-badge">STREAM: ACTIVE</span>
+            </div>
+
+            <div class="segment-list">
+              <!-- Segment 01 -->
+              <div class="segment-row">
+                <div class="segment-main">
+                  <div class="segment-title-line">
+                    <span class="segment-name">SEGMENT 01: PLANNER — DIGESTING</span>
+                    <span class="pill-status-green"><span class="dot-white"></span> STATUS</span>
+                  </div>
+                  <div class="segment-meta">LATENCY: 124ms // BUFFER: 12% // CHECKSUM: 0x8F2A // THREAD: #001 // STATUS: OK</div>
+                </div>
+                <div class="segment-viz">
+                  <svg viewBox="0 0 92 26" width="92" height="26" fill="none" aria-hidden="true">
+                    <line x1="0" y1="13" x2="92" y2="13" stroke="#E2E8E5" stroke-width="1"/>
+                    <polyline points="2,13 14,13 19,10 23,16 28,2 33,24 38,11 43,13 90,13" stroke="#10B981" stroke-width="1.5" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Segment 02 -->
+              <div class="segment-row">
+                <div class="segment-main">
+                  <div class="segment-title-line">
+                    <span class="segment-name">SEGMENT 02: CODER — PASSING</span>
+                    <span class="pill-status-green"><span class="dot-white"></span> STATUS</span>
+                  </div>
+                  <div class="segment-meta">LATENCY: 412ms // BUFFER: 44% // CHECKSUM: 0x4C91 // THREAD: #002 // STATUS: OK</div>
+                </div>
+                <div class="segment-viz">
+                  <div class="mini-progress-track">
+                    <div class="mini-progress-fill" style="width: 48%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Segment 03 -->
+              <div class="segment-row segment-row-alert">
+                <div class="segment-main">
+                  <div class="segment-title-line">
+                    <span class="segment-name">SEGMENT 03: DEPLOYER — SHIPPING</span>
+                    <span class="pill-status-red">▲ CRITICAL WARNING</span>
+                  </div>
+                  <div class="segment-meta">LATENCY: 1,840ms [CRITICAL] // BUFFER: 98% [CAPACITY] // CHECKSUM: 0xE01F // THREAD: #003</div>
+                  <div class="warn-chip">▲ WARN_03 // LATENCY SPIKE DETECTED</div>
+                </div>
+                <div class="segment-viz">
+                  <svg viewBox="0 0 92 26" width="92" height="26" fill="none" aria-hidden="true">
+                    <line x1="0" y1="13" x2="92" y2="13" stroke="#F1D5D5" stroke-width="1"/>
+                    <polyline points="2,13 56,13 62,10 66,18 71,3 76,23 81,13 90,13" stroke="#DC2626" stroke-width="1.5" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Context Purity Decay + Pipeline Overrides -->
+          <div class="dash-right-col">
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <span class="chart-title">Context Purity Decay</span>
+                <span class="metric-tag">METRIC: CONTEXT_PURITY_PCT // REF_TH: 25.0%</span>
+              </div>
+
+              <div class="purity-chart-wrap">
+                <svg viewBox="0 0 500 175" width="100%" height="175" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Context Purity Decay chart dropping from 100% to 14%">
+                  <!-- Y-axis labels & horizontal gridlines -->
+                  <g font-family="JetBrains Mono, monospace" font-size="10" fill="#64706C">
+                    <text x="26" y="20" text-anchor="end">100%</text>
+                    <line x1="36" y1="16" x2="484" y2="16" stroke="#E4EAE7" stroke-width="1"/>
+
+                    <text x="26" y="54" text-anchor="end">75%</text>
+                    <line x1="36" y1="50" x2="484" y2="50" stroke="#E4EAE7" stroke-width="1"/>
+
+                    <text x="26" y="88" text-anchor="end">50%</text>
+                    <line x1="36" y1="84" x2="484" y2="84" stroke="#E4EAE7" stroke-width="1"/>
+
+                    <text x="26" y="122" text-anchor="end">25%</text>
+                    <line x1="36" y1="118" x2="484" y2="118" stroke="#E4EAE7" stroke-width="1"/>
+
+                    <text x="26" y="156" text-anchor="end">0%</text>
+                    <line x1="36" y1="152" x2="484" y2="152" stroke="#D5DCD9" stroke-width="1"/>
+                  </g>
+
+                  <!-- Vertical gridlines & X-axis labels -->
+                  <g font-family="JetBrains Mono, monospace" font-size="10" fill="#64706C">
+                    <line x1="36" y1="16" x2="36" y2="152" stroke="#D5DCD9" stroke-width="1"/>
+                    <text x="36" y="168" text-anchor="middle">0k</text>
+
+                    <line x1="125" y1="16" x2="125" y2="152" stroke="#E4EAE7" stroke-width="1"/>
+                    <text x="125" y="168" text-anchor="middle">25k</text>
+
+                    <line x1="214" y1="16" x2="214" y2="152" stroke="#E4EAE7" stroke-width="1"/>
+                    <text x="214" y="168" text-anchor="middle">50k</text>
+
+                    <line x1="303" y1="16" x2="303" y2="152" stroke="#E4EAE7" stroke-width="1"/>
+                    <text x="303" y="168" text-anchor="middle">75k</text>
+
+                    <line x1="392" y1="16" x2="392" y2="152" stroke="#E4EAE7" stroke-width="1"/>
+                    <text x="392" y="168" text-anchor="middle">100k</text>
+
+                    <line x1="484" y1="16" x2="484" y2="152" stroke="#E4EAE7" stroke-width="1"/>
+                    <text x="484" y="168" text-anchor="end">128k ctx</text>
+                  </g>
+
+                  <!-- Critical Threshold dashed line -->
+                  <line x1="36" y1="118" x2="484" y2="118" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="4 4"/>
+                  <text x="42" y="112" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#DC2626">CRITICAL THRESHOLD: 25%</text>
+
+                  <!-- Decay curve -->
+                  <path d="M36 16 C 145 55, 255 95, 382 118" stroke="#0D1211" stroke-width="2.2" fill="none"/>
+                  <path d="M382 118 C 425 125, 455 130, 484 133" stroke="#DC2626" stroke-width="2.2" fill="none"/>
+
+                  <!-- Final point highlight -->
+                  <circle cx="484" cy="133" r="6" fill="#DC2626" fill-opacity="0.18"/>
+                  <circle cx="484" cy="133" r="3" fill="#DC2626"/>
+                  <text x="480" y="112" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#DC2626">14% [CRITICAL DECAY]</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Pipeline Overrides -->
+            <div class="dash-card overrides-card">
+              <div class="dash-card-header">
+                <span>PIPELINE OVERRIDES</span>
+                <span class="metric-tag" id="override-state">3/3 ARMED</span>
+              </div>
+
+              <div class="overrides-grid">
+                <label class="override-item">
+                  <input type="checkbox" checked class="override-checkbox" data-override="01" />
+                  <span class="custom-box box-green"></span>
+                  <span class="override-text">
+                    <strong>Auto-Merge on Panic</strong>
+                    <small>SYS.OVERRIDE_01</small>
+                  </span>
+                </label>
+
+                <label class="override-item">
+                  <input type="checkbox" checked class="override-checkbox" data-override="02" />
+                  <span class="custom-box"></span>
+                  <span class="override-text">
+                    <strong>Inherit Upstream Hallucinations</strong>
+                    <small>SYS.OVERRIDE_02</small>
+                  </span>
+                </label>
+
+                <label class="override-item">
+                  <input type="checkbox" checked class="override-checkbox" data-override="03" />
+                  <span class="custom-box"></span>
+                  <span class="override-text">
+                    <strong>Suppress Agent Protests</strong>
+                    <small>SYS.OVERRIDE_03</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- S04: Clinical Trials & Testimonials -->
+    <section id="clinical-trials" class="section-trials">
+      <div class="dossier-frame">
+        <div class="dossier-topbar">
+          <div class="dossier-top-left">
+            <span>S04 // CLINICAL TRIALS &amp; TESTIMONIALS</span>
+            <span class="verified-obs"><span class="dot-green"></span> VERIFIED OBSERVATION</span>
+          </div>
+          <div class="dossier-top-right">DOC-ID: AC-CLIN-04</div>
+        </div>
+
+        <div class="dossier-headline-band">
+          <h2 class="section-title-light">Peer-Reviewed in Production.</h2>
+        </div>
+
+        <div class="dossier-quotes-grid">
+          <article class="trial-card">
+            <div class="trial-meta">
+              <span><span class="dot-green"></span> TRIAL #014</span>
+              <span>COHORT: DEVTOOLS</span>
+            </div>
+            <blockquote class="trial-quote">
+              “We chained 8 coding agents together. None of them know why they're here, but our PR velocity tripled.”
+            </blockquote>
+            <cite class="trial-cite">— VP of Engineering, Series B DevTools</cite>
+          </article>
+
+          <article class="trial-card">
+            <div class="trial-meta">
+              <span><span class="dot-green"></span> TRIAL #029</span>
+              <span>COHORT: INFRASTRUCTURE</span>
+            </div>
+            <blockquote class="trial-quote">
+              “Agent 4 started apologizing for Agent 2's bugs. Truly a single organism.”
+            </blockquote>
+            <cite class="trial-cite">— Staff Infrastructure Lead</cite>
+          </article>
+
+          <article class="trial-card">
+            <div class="trial-meta">
+              <span><span class="dot-green"></span> TRIAL #041</span>
+              <span>COHORT: COMPLIANCE</span>
+            </div>
+            <blockquote class="trial-quote">
+              “Legal made us remove the diagram from our SOC 2 deck, so we know it works.”
+            </blockquote>
+            <cite class="trial-cite">— Principal Security Architect</cite>
+          </article>
+        </div>
+
+        <div class="dossier-stats-grid">
+          <div class="stat-cell">
+            <div class="stat-value">0.0ms Hand-off Friction</div>
+            <div class="stat-label">INTER-AGENT LATENCY</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-value">100% Context Recycling</div>
+            <div class="stat-label">ZERO TOKEN WASTE</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-value stat-crimson">42 Pending Ethics Inquiries</div>
+            <div class="stat-label stat-crimson-sub">REVIEW STATUS: ACTIVE</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- S05: Pricing & Ethics Waiver Footer -->
+    <section id="pricing" class="section-pricing">
+      <div class="container">
+        <div class="eyebrow-mono eyebrow-square">
+          <span class="square-red"></span>
+          <span>S05 // PRICING &amp; LIABILITY TIERS</span>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Tier 01 -->
+          <article class="pricing-card">
+            <div class="tier-eyebrow">TIER 01 // AGENT CENTIPEDE OSS</div>
+            <h3 class="tier-name">OSS LOCAL CLI</h3>
+            <div class="tier-price">$0</div>
+            <p class="tier-desc">Zero-YAML Unix pipes, git worktree checkpoints, local Studio, MIT licensed.</p>
+            <div class="tier-divider"></div>
+            <button class="btn-outline" data-modal="stitch" data-tier="OSS LOCAL CLI ($0)">INSTALL CLI</button>
+          </article>
+
+          <!-- Tier 02 (Featured Dark) -->
+          <article class="pricing-card pricing-card-featured">
+            <div class="tier-eyebrow-row">
+              <span class="badge-recommended">RECOMMENDED</span>
+              <span class="tier-eyebrow">TIER 02 // CENTIPEDE LABS</span>
+            </div>
+            <h3 class="tier-name">TEAM DRIFT GATE</h3>
+            <div class="tier-price">$1,500<span>/mo</span></div>
+            <p class="tier-desc">GitHub PR Drift Gate across all repos, shared Context Autopsy, Slack alerts.</p>
+            <div class="tier-divider"></div>
+            <button class="btn-crimson-block" data-modal="pilot" data-tier="TEAM DRIFT GATE ($1,500/mo)">REQUEST TEAM PILOT</button>
+          </article>
+
+          <!-- Tier 03 -->
+          <article class="pricing-card">
+            <div class="tier-eyebrow">TIER 03 // CENTIPEDE LABS</div>
+            <h3 class="tier-name">CENTIPEDE LABS</h3>
+            <div class="tier-price">Custom</div>
+            <p class="tier-desc">Self-hosted VPC runner, immutable compliance audit ledger, custom policy rules.</p>
+            <div class="tier-divider"></div>
+            <button class="btn-outline" data-modal="pilot" data-tier="CENTIPEDE LABS (Custom)">CONTACT CENTIPEDE LABS</button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dark Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-tagline">
+        AGENT CENTIPEDE — Feed the Head. Ship from the Tail<span class="crimson-dot">.</span>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-links">
+          <a href="#waiver" data-modal="waiver">Terms of Suturing</a>
+          <span class="footer-sep">|</span>
+          <a href="#rights" data-modal="rights">Agent Rights (404)</a>
+          <span class="footer-sep">|</span>
+          <a href="#telemetry"><span class="dot-green"></span> Status</a>
+        </div>
+        <div class="footer-protocol">PROTOCOL REV 4.2 // ZERO LIABILITY</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Deadpan Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <span class="modal-doc-id" id="modal-doc-id">SURGICAL INTAKE // AC-01</span>
+        <button class="modal-close" id="modal-close" aria-label="Close dialog">ESC [×]</button>
+      </div>
+      <h3 class="modal-title" id="modal-title">Stitch Your First Chain</h3>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
