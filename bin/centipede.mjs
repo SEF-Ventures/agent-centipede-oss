@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { detectCapabilities } from "../src/adapters.mjs";
 import { TractRunner } from "../src/engine.mjs";
+import { runGauntlet } from "../src/gauntlet.mjs";
 import { analyzePrDiff, formatPrMarkdown } from "../src/pr-gate.mjs";
 import { StateStore } from "../src/store.mjs";
 import { createCentipedeServer } from "../server.mjs";
@@ -186,6 +187,22 @@ if (cmd === "serve") {
     }
   }
   process.exit(report.passed ? 0 : 1);
+} else if (cmd === "gauntlet") {
+  console.log("AGENT CENTIPEDE // 3-LAB CROSS-MODEL GAUNTLET STARTING...");
+  runGauntlet()
+    .then((summary) => {
+      for (const arm of summary.arms) {
+        console.log(
+          `  ${arm.passed ? "[PASS]" : "[FAIL]"} ${arm.label.padEnd(36)} ${arm.passedTests}/${arm.totalTests} tests (${arm.durationSec}s) -> ${arm.status}`
+        );
+      }
+      console.log("Saved BENCHMARK.md and data/gauntlet-results.json");
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
 } else {
   console.log(`Agent Centipede CLI
 
@@ -193,7 +210,9 @@ Usage:
   centipede doctor
   centipede run "<prompt>" --chain "sim:planner|sim:coder|sim:reviewer|sim:deployer" [--repo <dir>] [--verify "<cmd>"]
   centipede resect <RUN-ID> --at <segmentNumber> --graft "sim:graft_fix"
+  centipede heal <RUN-ID> [--fallbacks codex,claude,sim] [--max-attempts 3]
   centipede check-pr [--repo <dir>] [--base HEAD~1] [--head HEAD] [--allow "src/"] [--max-drift 35] [--format text|markdown|json]
+  centipede gauntlet
   centipede runs
   centipede serve [--port 4173]`);
 }

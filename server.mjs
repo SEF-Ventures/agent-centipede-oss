@@ -125,6 +125,15 @@ export function createCentipedeServer({
         });
       }
 
+      if (pathname === "/api/gauntlet" && req.method === "GET") {
+        const gauntletPath = path.join(path.dirname(store.filePath), "gauntlet-results.json");
+        if (!fs.existsSync(gauntletPath)) {
+          return sendJson(res, 200, { available: false, arms: [] });
+        }
+        const raw = JSON.parse(fs.readFileSync(gauntletPath, "utf8"));
+        return sendJson(res, 200, { available: true, ...raw });
+      }
+
       if (pathname === "/api/state" && req.method === "GET") {
         if (!isLocalhostOrigin(req.headers.origin)) {
           return sendJson(res, 403, { error: "Forbidden origin" });

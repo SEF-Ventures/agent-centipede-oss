@@ -1,0 +1,42 @@
+{
+  "ranAt": "2026-12-08T23:47:31.233Z",
+  "benchmark": "Multi-Currency Ledger & Idempotent Webhook Reconciliation (10 tests)",
+  "arms": [
+    {
+      "id": "claude-alone",
+      "label": "CLAUDE ALONE",
+      "runId": "RUN-1803",
+      "status": "SHIPPED",
+      "healed": false,
+      "passed": true,
+      "passedTests": 10,
+      "totalTests": 10,
+      "durationSec": 34.9,
+      "diffStat": "3 file(s), +141/-7"
+    },
+    {
+      "id": "codex-alone",
+      "label": "CODEX ALONE",
+      "runId": "RUN-8933",
+      "status": "SHIPPED",
+      "healed": false,
+      "passed": true,
+      "passedTests": 10,
+      "totalTests": 10,
+      "durationSec": 62.8,
+      "diffStat": "3 file(s), +85/-6"
+    },
+    {
+      "id": "centipede-3lab",
+      "label": "CENTIPEDE 3-LAB (CLAUDE→CODEX→AGY)",
+      "runId": "RUN-5122",
+      "status": "SHIPPED",
+      "healed": false,
+      "passed": true,
+      "passedTests": 10,
+      "totalTests": 10,
+      "durationSec": 72.9,
+      "diffStat": "0 files changed"
+    }
+  ]
+}

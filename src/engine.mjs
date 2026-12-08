@@ -212,10 +212,11 @@ export class TractRunner extends EventEmitter {
       return { ok: false, status: 404, error: `Parent run ${parentRunId} not found` };
     }
 
-    // Find first failing or drifted segment automatically
-    let atIndex = parent.segments.findIndex(
-      (s) => s.verifyPassed === false || s.status === "VERIFY_FAIL" || s.status === "MUTATED" || s.status === "HALTED"
-    );
+    // Find first failing segment first; fall back to drifted/halted segment
+    let atIndex = parent.segments.findIndex((s) => s.verifyPassed === false || s.status === "VERIFY_FAIL");
+    if (atIndex < 0) {
+      atIndex = parent.segments.findIndex((s) => s.status === "MUTATED" || s.status === "HALTED");
+    }
     if (atIndex < 0) atIndex = Math.min(1, Math.max(0, parent.segments.length - 1));
 
     const prefix = parent.segments.slice(0, atIndex);
@@ -464,24 +465,33 @@ export class TractRunner extends EventEmitter {
             });
             const tLat = Math.max(12, Date.now() - t0Tail);
             const tCheck = worktreeDir ? commitCheckpoint(worktreeDir, tSeg.id, tSeg.role) : null;
+            const tVerify = run.verifyCmd
+              ? await runVerifyCommand(worktreeDir || run.repoDir || process.cwd(), run.verifyCmd, signal)
+              : null;
             const tAnalysis = analyzeDrift(run.prompt, tOut, tIdx + 1, {
-              verifyResult: run.verifyCmd ? await runVerifyCommand(worktreeDir || run.repoDir || process.cwd(), run.verifyCmd, signal) : null,
+              verifyResult: tVerify,
               filesChanged: tCheck?.filesChanged || [],
               allowedPaths: run.allowedPaths || [],
             });
             const tSum = checksumOf(tOut);
+            const tPassed = tVerify ? tVerify.passed : true;
             this.store.updateRun(runId, (r) => {
               r.purityPct = tAnalysis.purityPct;
               r.driftPct = tAnalysis.driftPct;
-              r.segments[tIdx].status = "COMPLETED";
+              r.segments[tIdx].status = tPassed ? "COMPLETED" : "VERIFY_FAIL";
               r.segments[tIdx].output = tOut;
               r.segments[tIdx].latencyMs = tLat;
               r.segments[tIdx].tokens = tAnalysis.tokens;
               r.segments[tIdx].checksum = tSum;
               r.segments[tIdx].purityPct = tAnalysis.purityPct;
               r.segments[tIdx].driftPct = tAnalysis.driftPct;
-              r.segments[tIdx].verifyPassed = true;
+              r.segments[tIdx].diffStat = tCheck?.diffStat || null;
+              r.segments[tIdx].diffPatch = tCheck?.diffPatch || null;
+              r.segments[tIdx].verifyPassed = tVerify ? tVerify.passed : null;
             });
+            if (tVerify && !tVerify.passed) {
+              throw new Error(`Tail segment ${tSeg.id} failed verification`);
+            }
             tailPayload = tOut;
           }
 
@@ -560,6 +570,7 @@ export class TractRunner extends EventEmitter {
         ? run.segments[startIndex - 1].output
         : run.prompt;
 
+    let prevSha = this.store.getRun(runId)?.baseSha || null;
     try {
       for (let i = startIndex; i < run.segments.length; i += 1) {
         if (signal.aborted) throw new Error("ABORTED");
@@ -602,7 +613,8 @@ export class TractRunner extends EventEmitter {
 
         let checkpoint = null;
         if (worktreeDir) {
-          checkpoint = commitCheckpoint(worktreeDir, seg.id, seg.role);
+          checkpoint = commitCheckpoint(worktreeDir, seg.id, seg.role, prevSha);
+          prevSha = checkpoint.commitSha;
         }
 
         let verifyResult = null;
@@ -704,6 +716,7 @@ export class TractRunner extends EventEmitter {
           r.segments[i].driftPct = analysis.driftPct;
           r.segments[i].commitSha = checkpoint?.commitSha || null;
           r.segments[i].diffStat = checkpoint?.diffStat || null;
+          r.segments[i].diffPatch = checkpoint?.diffPatch || null;
           r.segments[i].verifyPassed = verifyResult ? verifyResult.passed : null;
           r.logs.push(doneLog);
         });

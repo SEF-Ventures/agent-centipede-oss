@@ -1374,6 +1374,70 @@ a {
   white-space: nowrap;
 }
 
+.diff-pane-head {
+  padding: 9px 14px;
+  border-top: 1px solid var(--rule-dark);
+  border-bottom: 1px solid var(--rule-dark);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-dark-muted);
+  background: #080C0B;
+}
+
+.vitals-diff-stream {
+  margin: 0;
+  padding: 12px 14px;
+  max-height: 150px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #9FB0AA;
+  background: #070A09;
+  white-space: pre-wrap;
+}
+
+.diff-add { color: #34D399; }
+.diff-del { color: #F87171; }
+.diff-hunk { color: #60A5FA; }
+
+.gauntlet-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--bg-dark);
+  color: #FFFFFF;
+  border: 1px solid var(--ink);
+  font-family: var(--font-mono);
+}
+
+.gauntlet-arm {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gauntlet-arm + .gauntlet-arm {
+  border-left: 1px solid var(--rule-dark);
+}
+
+.gauntlet-arm-title {
+  font-size: 10.5px;
+  color: var(--ink-dark-muted);
+}
+
+.gauntlet-arm-score {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.gauntlet-arm-meta {
+  font-size: 10px;
+  color: #B4C0BC;
+}
+
 /* Toast */
 .studio-toast {
   position: fixed;

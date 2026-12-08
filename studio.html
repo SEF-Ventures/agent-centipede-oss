@@ -358,6 +358,11 @@ await_execution_trigger();</pre>
                 <div class="t-line"><span class="t-ts">14:24:28.005 [04→04]</span> TELEMETRY: Pulse 60Hz stable, memory allocation 4.82 GB // ACTIVE</div>
                 <div class="t-line"><span class="t-ts">14:24:28.420 [04→05]</span> PIPELINE: Preparing test runner buffer...</div>
               </div>
+              <div class="diff-pane-head">
+                <span>LIVE GIT DIFF // MUTATION STREAM</span>
+                <span id="vitals-diff-stat">AWAITING WORKTREE CHECKPOINT</span>
+              </div>
+              <pre class="vitals-diff-stream" id="vitals-diff-stream">// Execute a tract with --repo or click a completed segment to inspect live unified diff hunks.</pre>
             </div>
 
             <div class="vitals-side-stack">
@@ -615,6 +620,7 @@ await_execution_trigger();</pre>
         </header>
 
         <div class="fleet-content">
+          <div id="fleet-gauntlet-strip" class="gauntlet-strip" hidden></div>
           <div class="fleet-stats-bar">
             <div class="fleet-stat">
               <span>ACTIVE TRACTS:</span>

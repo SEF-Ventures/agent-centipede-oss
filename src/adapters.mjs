@@ -137,13 +137,13 @@ export async function runSegmentAdapter(segment, upstreamInput, context) {
 
   if (adapter === "claude") {
     // Pass prompt via stdin to avoid Windows argv quoting/length limits
-    const prompt = `You are Segment ${index} (${role}) in an Agent Centipede pipeline.\nOriginal request: ${originPrompt}\nUpstream stdout:\n${upstreamInput}\nRespond concisely with your concrete output for the next segment.`;
-    const res = await runSubprocess("claude", ["-p", "--output-format", "text"], prompt, {
-      cwd,
-      signal,
-      timeoutMs: 120000,
-      onChunk,
-    });
+    const prompt = `You are Segment ${index} (${role}) in an Agent Centipede pipeline.\nOriginal request: ${originPrompt}\nUpstream stdout:\n${upstreamInput}\nWork directly in the current directory if needed and respond concisely with your concrete output for the next segment.`;
+    const res = await runSubprocess(
+      "claude",
+      ["-p", "--output-format", "text", "--dangerously-skip-permissions"],
+      prompt,
+      { cwd, signal, timeoutMs: 180000, onChunk }
+    );
     if (res.code !== 0) {
       throw new Error(`claude segment ${segment.id} exited ${res.code}: ${(res.stderr || res.stdout).slice(0, 240)}`);
     }
@@ -157,7 +157,7 @@ export async function runSegmentAdapter(segment, upstreamInput, context) {
       cwd,
       signal,
       useShell: process.platform === "win32",
-      timeoutMs: 120000,
+      timeoutMs: 180000,
       onChunk,
     });
     if (res.code !== 0) {
@@ -168,12 +168,12 @@ export async function runSegmentAdapter(segment, upstreamInput, context) {
 
   if (adapter === "agy") {
     const prompt = `Segment ${index} (${role}). Original: ${originPrompt}\nUpstream:\n${upstreamInput}`;
-    const res = await runSubprocess("agy", ["-p", "-"], prompt, {
-      cwd,
-      signal,
-      timeoutMs: 120000,
-      onChunk,
-    });
+    const res = await runSubprocess(
+      "agy",
+      ["--output-format", "text", "--dangerously-skip-permissions", "--disable-slash-commands", "-p", "-"],
+      prompt,
+      { cwd, signal, timeoutMs: 180000, onChunk }
+    );
     if (res.code !== 0) {
       throw new Error(`agy segment ${segment.id} exited ${res.code}: ${(res.stderr || res.stdout).slice(0, 240)}`);
     }

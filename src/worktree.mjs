@@ -34,7 +34,7 @@ export function createRunWorktree(repoDir, runId, startRef = "HEAD") {
   return { worktreeDir, baseSha };
 }
 
-export function commitCheckpoint(worktreeDir, segId, role) {
+export function commitCheckpoint(worktreeDir, segId, role, parentSha = null) {
   gitSync(worktreeDir, ["add", "-A"]);
   const msg = `centipede(seg-${segId}): ${role}`;
   gitSync(worktreeDir, [
@@ -44,11 +44,15 @@ export function commitCheckpoint(worktreeDir, segId, role) {
   ]);
 
   const commitSha = gitSync(worktreeDir, ["rev-parse", "HEAD"]);
+  const diffBase = parentSha || "HEAD~1";
   let numstat = "";
+  let diffPatch = "";
   try {
-    numstat = gitSync(worktreeDir, ["diff", "--numstat", "HEAD~1", "HEAD"]);
+    numstat = gitSync(worktreeDir, ["diff", "--numstat", diffBase, commitSha]);
+    diffPatch = gitSync(worktreeDir, ["diff", "-U2", diffBase, commitSha]);
   } catch {
     numstat = "";
+    diffPatch = "";
   }
 
   const filesChanged = [];
@@ -68,7 +72,14 @@ export function commitCheckpoint(worktreeDir, segId, role) {
       ? `${filesChanged.length} file(s), +${insertions}/-${deletions}`
       : "0 files changed";
 
-  return { commitSha, diffStat, filesChanged, insertions, deletions };
+  return {
+    commitSha,
+    diffStat,
+    diffPatch: diffPatch.slice(0, 6000),
+    filesChanged,
+    insertions,
+    deletions,
+  };
 }
 
 export function runVerifyCommand(cwd, verifyCmd, signal) {

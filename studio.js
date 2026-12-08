@@ -281,6 +281,30 @@
         })
         .join("");
     }
+
+    // Update Live Git Diff pane with latest segment diffPatch or synthesized output diff
+    const diffStreamEl = document.getElementById("vitals-diff-stream");
+    const diffStatEl = document.getElementById("vitals-diff-stat");
+    const lastActive = [...run.segments].reverse().find((s) => s.diffPatch || s.output);
+    if (diffStreamEl && lastActive) {
+      if (diffStatEl) {
+        diffStatEl.textContent = lastActive.diffStat
+          ? `SEG ${lastActive.id} (${lastActive.role}) // ${lastActive.diffStat}`
+          : `SEG ${lastActive.id} (${lastActive.role}) // ${lastActive.checksum}`;
+      }
+      const rawText = lastActive.diffPatch || `+ [${lastActive.id} ${lastActive.role}] ${lastActive.output}`;
+      const esc = (str) => str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      diffStreamEl.innerHTML = rawText
+        .split(/\r?\n/)
+        .slice(0, 45)
+        .map((line) => {
+          if (line.startsWith("+")) return `<span class="diff-add">${esc(line)}</span>`;
+          if (line.startsWith("-")) return `<span class="diff-del">${esc(line)}</span>`;
+          if (line.startsWith("@@")) return `<span class="diff-hunk">${esc(line)}</span>`;
+          return esc(line);
+        })
+        .join("\n");
+    }
   };
 
   const executeLiveTract = async () => {
@@ -826,6 +850,26 @@
 
       if (state.runs?.length > 0 && !currentRunSnapshot) {
         hydrateAutopsyFromRun(state.runs[0]);
+      }
+
+      // Hydrate 3-Lab Cross-Model Gauntlet Scoreboard if available
+      const gRes = await fetch("/api/gauntlet");
+      if (gRes.ok) {
+        const gData = await gRes.json();
+        const strip = document.getElementById("fleet-gauntlet-strip");
+        if (strip && gData.available && Array.isArray(gData.arms)) {
+          strip.hidden = false;
+          strip.innerHTML = gData.arms
+            .map((arm) => {
+              const cls = arm.passed ? "txt-green" : "txt-crimson";
+              return `<div class="gauntlet-arm">
+                <div class="gauntlet-arm-title">GAUNTLET // ${arm.label}</div>
+                <div class="gauntlet-arm-score ${cls}">${arm.passedTests}/${arm.totalTests} TESTS (${arm.passed ? "PASS" : "FAIL"})</div>
+                <div class="gauntlet-arm-meta">${arm.durationSec}s // ${arm.diffStat || "0 changes"}</div>
+              </div>`;
+            })
+            .join("");
+        }
       }
     } catch {
       // Static fallback if backend unreachable
