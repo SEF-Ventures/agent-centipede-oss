@@ -44,12 +44,16 @@ runs:
     - name: Run Agent Centipede PR Drift Gate
       id: gate
       shell: bash
+      env:
+        HEAD_REF: ${{ inputs.head-ref }}
       run: |
+        CHECKED_SHA=$(git -C "$GITHUB_WORKSPACE" rev-parse --verify --end-of-options "$HEAD_REF^{commit}")
+        echo "checked_sha=$CHECKED_SHA" >> "$GITHUB_OUTPUT"
         set +e
         REPORT_MD=$(node "${{ github.action_path }}/bin/centipede.mjs" check-pr \
           --repo "${{ github.workspace }}" \
           --base "${{ inputs.base-ref }}" \
-          --head "${{ inputs.head-ref }}" \
+          --head "$CHECKED_SHA" \
           --spec "${{ inputs.spec }}" \
           --allow "${{ inputs.allow }}" \
           --max-drift "${{ inputs.max-drift }}" \
@@ -67,5 +71,15 @@ runs:
     - name: Post PR Comment
       if: always() && inputs.post-comment == 'true' && github.event_name == 'pull_request' && env.GITHUB_TOKEN != ''
       shell: bash
+      env:
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        CHECKED_SHA: ${{ steps.gate.outputs.checked_sha }}
+        REPO_SLUG: ${{ github.repository }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        GATE_STATUS: ${{ steps.gate.outputs.status }}
+        GH_TOKEN: ${{ env.GITHUB_TOKEN }}
       run: |
-        gh pr comment "${{ github.event.pull_request.number }}" --body-file "${{ runner.temp }}/centipede-pr-report.md" || true
+        node "${{ github.action_path }}/bin/centipede.mjs" pr-summary \
+          --repo-slug "$REPO_SLUG" --pr "$PR_NUMBER" --sha "$CHECKED_SHA" \
+          --run-url "$RUN_URL" --status "$GATE_STATUS" \
+          --body-file "$RUNNER_TEMP/centipede-pr-report.md" || true

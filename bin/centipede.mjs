@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { appendFileSync, readFileSync } from "node:fs";
+import { buildSummaryBody, createGhClient, syncPrSummary } from "../src/pr-summary.mjs";
 import { detectCapabilities } from "../src/adapters.mjs";
 import { TractRunner } from "../src/engine.mjs";
 import { runGauntlet } from "../src/gauntlet.mjs";
@@ -206,6 +208,40 @@ if (cmd === "runs") {
     }
   }
   process.exit(report.passed ? 0 : 1);
+} else if (cmd === "pr-summary") {
+  const repoSlug = parseFlag("--repo-slug");
+  const prNumber = Number(parseFlag("--pr"));
+  const checkedSha = parseFlag("--sha");
+  const runUrl = parseFlag("--run-url");
+  const bodyFile = parseFlag("--body-file");
+  const status = parseFlag("--status", "BLOCKED");
+  let client, reportBody;
+  try {
+    if (![checkedSha, runUrl, bodyFile].every(value => value && !value.startsWith("--"))
+        || !["PASSED", "BLOCKED"].includes(status)) throw new Error("Invalid flags");
+    client = createGhClient({ repoSlug, prNumber });
+    reportBody = readFileSync(bodyFile, "utf8");
+  } catch {
+    console.error("PR SUMMARY: invalid arguments or unreadable report. See centipede help.");
+    process.exit(1);
+  }
+
+  const summary = { checkedSha, runUrl, reportBody };
+  const result = await syncPrSummary({
+    ...summary, client, passed: status === "PASSED", author: parseFlag("--author"),
+  }).catch(() => ({ action: "skipped", reason: "comment-error" }));
+  console.log(result.action === "skipped"
+    ? `PR SUMMARY: skipped (${result.reason})`
+    : `PR SUMMARY: ${result.action} comment ${result.commentId} for ${checkedSha}`);
+
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const label = result.reason === "stale-head" ? "**Superseded head**\n\n" : "";
+    try {
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, label + buildSummaryBody(summary) + "\n");
+    } catch {
+      console.error("PR SUMMARY: could not append job summary");
+    }
+  }
 } else if (cmd === "gauntlet") {
   console.log("AGENT CENTIPEDE // 3-LAB CROSS-MODEL GAUNTLET STARTING...");
   runGauntlet()
@@ -231,6 +267,7 @@ Usage:
   centipede resect <RUN-ID> --at <segmentNumber> --graft "sim:graft_fix"
   centipede heal <RUN-ID> [--fallbacks codex,claude,sim] [--max-attempts 3]
   centipede check-pr [--repo <dir>] [--base HEAD~1] [--head HEAD] [--allow "src/"] [--max-drift 35] [--format text|markdown|json]
+  centipede pr-summary --repo-slug <owner/repo> --pr <n> --sha <sha> --run-url <url> --body-file <path> [--status PASSED|BLOCKED] [--author <login>]
   centipede gauntlet
   centipede runs [--format text|json]
   centipede serve [--port 4173]`);

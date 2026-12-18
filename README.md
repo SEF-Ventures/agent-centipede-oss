@@ -57,7 +57,7 @@ A run with one unchecked segment has this `verification` object.
 
 Only executed checks count. Any failed verifier makes the run fail verification. Otherwise the final segment must pass the verifier for the run to qualify as verified. A missing check counts as skipped. With an empty command, `runVerifyCommand(cwd, "")` now returns `skipped: true` and `passed: null`. An accepted heal without a verifier now records `verifyPassed: null` instead of `true`. Legacy records that stored `true` without a verifier command are read as skipped. Their per-segment `verifyPassed` is exposed as `null` in CLI, API, and postmortem output. A skipped verifier no longer counts as hard evidence, so `purityPct` for verifier-less heals can be lower than before.
 
-Set `--allow "src/,test/"` on `run` or `check-pr` to check file paths. Scope is **skipped** without nonblank prefixes or when changed files are unavailable. It **passes** when every changed path starts with an allowed prefix, including an available empty diff. It **fails** if any path falls outside those prefixes. Across segments, any failure wins, then any pass, otherwise scope is skipped. A scope failure overrides a passing verifier. Scope alone cannot verify a run. Legacy records without scope evidence show skipped scope. `check-pr` JSON adds `scope`, including `checkedFiles`. The Markdown report and PR comment stay unchanged.
+Set `--allow "src/,test/"` on `run` or `check-pr` to check file paths. Scope is **skipped** without nonblank prefixes or when changed files are unavailable. It **passes** when every changed path starts with an allowed prefix, including an available empty diff. It **fails** if any path falls outside those prefixes. Across segments, any failure wins, then any pass, otherwise scope is skipped. A scope failure overrides a passing verifier. Scope alone cannot verify a run. Legacy records without scope evidence show skipped scope. `check-pr` JSON adds `scope`, including `checkedFiles`. The Markdown report stays unchanged.
 
 ### CLI examples
 
@@ -88,6 +88,8 @@ Catch AI-authored PR drift in CI before human reviewers waste time:
 - **`DESTRUCTIVE_CHANGE`**: Blocks `DROP TABLE`, `rm -rf`, and forced `process.exit(0)` bypasses.
 
 ### Drop-in GitHub Action (`.github/workflows/centipede-drift-gate.yml`)
+
+With comment posting enabled, a blocked run creates a bot summary that retries and later runs update in place. Results for superseded heads skip the PR comment. A clean pass goes only to the job summary unless a bot summary already exists.
 
 ```yaml
 name: Agent Centipede PR Drift Gate
