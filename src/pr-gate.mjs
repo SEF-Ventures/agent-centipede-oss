@@ -1,3 +1,4 @@
+import { SUMMARY_MARKER } from "./pr-summary.mjs";
 import { evaluateScope } from "./verification.mjs";
 import { execFileSync } from "node:child_process";
 
@@ -147,7 +148,7 @@ export function formatPrMarkdown(report) {
       : "| `NONE` | **OK** | All changes within declared scope and test invariants. |";
 
   return (
-    `<!-- agent-centipede-pr-gate -->\n` +
+    `${SUMMARY_MARKER}\n` +
     `### AGENT CENTIPEDE // PR DRIFT GATE — **${badge}**\n\n` +
     `| Metric | Value |\n` +
     `|---|---|\n` +
