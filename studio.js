@@ -239,8 +239,9 @@
     if (titleEl) {
       const { result, verifier, scope } = run.verification || {};
       const status = document.createElement("span");
-      status.className = run.status === "RUNNING" || result === "passed" ? "txt-green"
-        : result === "skipped" ? "txt-amber" : "txt-crimson";
+      const completed = run.status === "SHIPPED" || run.status === "HEALED";
+      status.className = run.status === "RUNNING" || (completed && result === "passed") ? "txt-green"
+        : completed && result === "skipped" ? "txt-amber" : "txt-crimson";
       status.textContent = run.displayStatus || run.status;
       titleEl.replaceChildren(`AGENT CENTIPEDE // ${run.id} (${run.tractName}) // `, status);
       titleEl.title = `Verifier: ${verifier?.command || "(none)"} (${verifier?.result || "skipped"}) | Scope: ${scope?.result || "skipped"}`;

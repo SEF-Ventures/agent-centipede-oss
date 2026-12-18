@@ -49,5 +49,7 @@ export function displayStatusFor(run, verification = summarizeVerification(run))
 
 export function describeRun(run) {
   const verification = summarizeVerification(run);
-  return { ...run, verification, displayStatus: displayStatusFor(run, verification) };
+  // Legacy heal records stored `verifyPassed: true` without a verifier; expose them as not executed.
+  const segments = run.verifyCmd ? run.segments : run.segments?.map((s) => ({ ...s, verifyPassed: null }));
+  return { ...run, segments, verification, displayStatus: displayStatusFor(run, verification) };
 }

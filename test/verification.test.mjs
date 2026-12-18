@@ -137,6 +137,7 @@ test("Fix of: SEF-2808 legacy and mixed checks preserve skips and earlier failur
   const legacyHeal = describeRun({ status: "HEALED", verifyCmd: "", segments: [{ verifyPassed: true }] });
   assert.equal(legacyHeal.displayStatus, "HEALED (VERIFICATION SKIPPED)");
   assert.deepEqual(legacyHeal.verification.verifier, { command: null, result: "skipped", segments: { passed: 0, failed: 0, skipped: 1 } });
+  assert.equal(legacyHeal.segments[0].verifyPassed, null);
   const summarize = (...segments) => describeRun({ status: "HEALED", verifyCmd: "test", segments });
   assert.equal(summarize({ verifyPassed: true }, {}).verification.result, "skipped");
   assert.equal(summarize({ verifyPassed: false }, { verifyPassed: true }).displayStatus, "HEALED (VERIFICATION FAILED)");
@@ -168,6 +169,11 @@ test("Fix of: SEF-2808 API, postmortem and Studio expose verification", async (t
   for (const line of ["Status:** SHIPPED", "Outcome:** " + saved.displayStatus, "Verifier:** command=(none) | result=SKIPPED", "Scope:** result=SKIPPED", "Verify:** SKIPPED"]) {
     assert.ok(md.includes("- **" + line), md);
   }
+  store.addRun({ ...store.getRun(run.id), id: "RUN-LEGACY", status: "HEALED", verifyCmd: "", verification: undefined, displayStatus: undefined,
+    segments: store.getRun(run.id).segments.map((s) => ({ ...s, verifyPassed: true })) });
+  const legacyMd = await fetch(base + "/runs/RUN-LEGACY/postmortem").then((r) => r.text());
+  assert.ok(legacyMd.includes("- **Outcome:** HEALED (VERIFICATION SKIPPED)"), legacyMd);
+  assert.ok(legacyMd.includes("- **Verify:** SKIPPED") && !legacyMd.includes("Verify:** PASS"), legacyMd);
   assert.match(fs.readFileSync(new URL("../studio.js", import.meta.url), "utf8"), /status.textContent = run.displayStatus \|\| run.status/);
 });
 
