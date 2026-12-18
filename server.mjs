@@ -1,3 +1,4 @@
+import { describeRun } from "./src/verification.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
@@ -59,13 +60,14 @@ function isLocalhostOrigin(origin) {
 }
 
 function formatPostmortemMarkdown(run) {
+  const { verifier, scope } = run.verification;
   const segLines = run.segments
     .map(
       (s) =>
         `### Segment ${s.id} (${s.role}) — ${s.status}\n` +
         `- **Adapter:** \`${s.adapter}\` | **Latency:** ${s.latencyMs}ms | **Tokens:** ${s.tokens} | **Purity:** ${s.purityPct}% | **Checksum:** \`${s.checksum}\`\n` +
         (s.commitSha ? `- **Git Commit:** \`${s.commitSha.slice(0, 8)}\` (${s.diffStat || "clean"})\n` : "") +
-        (s.verifyPassed !== null && s.verifyPassed !== undefined ? `- **Verify:** ${s.verifyPassed ? "PASS" : "FAIL"}\n` : "") +
+        `- **Verify:** ${s.verifyPassed === true ? "PASS" : s.verifyPassed === false ? "FAIL" : "SKIPPED"}\n` +
         `- **Output:** ${s.output || "(none)"}\n`
     )
     .join("\n");
@@ -78,6 +80,9 @@ function formatPostmortemMarkdown(run) {
     `# Agent Centipede — Context Autopsy (${run.id})\n\n` +
     `- **Tract:** ${run.tractId} (${run.tractName})\n` +
     `- **Status:** ${run.status}\n` +
+    `- **Outcome:** ${run.displayStatus}\n` +
+    `- **Verifier:** command=${verifier.command || "(none)"} | result=${verifier.result.toUpperCase()}\n` +
+    `- **Scope:** result=${scope.result.toUpperCase()} | allowed=${scope.allowedPaths.join(",") || "(none)"}\n` +
     resectLine +
     `- **Origin Prompt:** ${run.prompt}\n` +
     `- **Final Purity:** ${run.purityPct}% (Drift: ${run.driftPct}%)\n\n` +
@@ -139,7 +144,7 @@ export function createCentipedeServer({
           return sendJson(res, 403, { error: "Forbidden origin" });
         }
         const state = store.getState();
-        const runs = state.runs;
+        const runs = state.runs.map(describeRun);
         const avgPurity =
           runs.length > 0
             ? Number((runs.reduce((acc, r) => acc + (r.purityPct ?? 100), 0) / runs.length).toFixed(1))
@@ -147,6 +152,7 @@ export function createCentipedeServer({
         const totalAgents = state.tracts.reduce((acc, t) => acc + t.segments.length, 0);
         return sendJson(res, 200, {
           ...state,
+          runs,
           sessionToken,
           capabilities: hostCaps,
           stats: {
@@ -197,6 +203,19 @@ export function createCentipedeServer({
         return sendJson(res, 200, { ok: true, tract: saved });
       }
 
+      if (pathname === "/api/runs" && req.method === "GET") {
+        if (!isLocalhostOrigin(req.headers.origin)) return sendJson(res, 403, { error: "Forbidden origin" });
+        return sendJson(res, 200, { runs: store.getState().runs.map(describeRun) });
+      }
+
+      const runMatch = pathname.match(/^\/api\/runs\/([^/]+)$/);
+      if (runMatch && req.method === "GET") {
+        if (!isLocalhostOrigin(req.headers.origin)) return sendJson(res, 403, { error: "Forbidden origin" });
+        const run = store.getRun(decodeURIComponent(runMatch[1]));
+        if (!run) return sendJson(res, 404, { error: "Run not found" });
+        return sendJson(res, 200, { run: describeRun(run) });
+      }
+
       if (pathname === "/api/runs" && req.method === "POST") {
         if (!authorizeMutation(req, res)) return;
         const body = await readJsonBody(req);
@@ -214,7 +233,7 @@ export function createCentipedeServer({
           verifyCmd: body.verifyCmd || "",
           allowedPaths: Array.isArray(body.allowedPaths) ? body.allowedPaths : [],
         });
-        return sendJson(res, 201, { ok: true, runId: run.id, run });
+        return sendJson(res, 201, { ok: true, runId: run.id, run: describeRun(run) });
       }
 
       const resectMatch = pathname.match(/^\/api\/runs\/([^/]+)\/resect$/);
@@ -227,7 +246,7 @@ export function createCentipedeServer({
           graftSegment: body.graftSegment || { adapter: "sim", role: "GRAFT_PATCH" },
         });
         if (!result.ok) return sendJson(res, result.status || 404, result);
-        return sendJson(res, 201, { ok: true, runId: result.run.id, run: result.run });
+        return sendJson(res, 201, { ok: true, runId: result.run.id, run: describeRun(result.run) });
       }
 
       const healMatch = pathname.match(/^\/api\/runs\/([^/]+)\/heal$/);
@@ -240,7 +259,7 @@ export function createCentipedeServer({
           maxAttempts: Number(body.maxAttempts || 3),
         });
         if (!result.ok) return sendJson(res, result.status || 404, result);
-        return sendJson(res, 201, { ok: true, runId: result.run.id, run: result.run });
+        return sendJson(res, 201, { ok: true, runId: result.run.id, run: describeRun(result.run) });
       }
 
       const runStreamMatch = pathname.match(/^\/api\/runs\/([^/]+)\/stream$/);
@@ -256,7 +275,7 @@ export function createCentipedeServer({
         });
 
         const sendEvent = (data) => {
-          res.write(`data: ${JSON.stringify(data)}\n\n`);
+          res.write(`data: ${JSON.stringify(data.run ? { ...data, run: describeRun(data.run) } : data)}\n\n`);
         };
 
         sendEvent({ type: "snapshot", run });
@@ -298,7 +317,7 @@ export function createCentipedeServer({
         const runId = decodeURIComponent(postmortemMatch[1]);
         const run = store.getRun(runId);
         if (!run) return sendJson(res, 404, { error: "Run not found" });
-        const md = formatPostmortemMarkdown(run);
+        const md = formatPostmortemMarkdown(describeRun(run));
         res.writeHead(200, {
           "Content-Type": "text/markdown; charset=utf-8",
           "Content-Disposition": `attachment; filename="agent-centipede-postmortem-${run.id}.md"`,

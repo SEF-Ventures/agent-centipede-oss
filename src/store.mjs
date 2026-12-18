@@ -105,7 +105,7 @@ function createSeedState() {
 }
 
 export class StateStore {
-  constructor(filePath = STATE_PATH) {
+  constructor(filePath = process.env.CENTIPEDE_STATE_PATH || STATE_PATH) {
     this.filePath = filePath;
     this.state = this.load();
   }

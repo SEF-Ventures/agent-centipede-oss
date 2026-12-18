@@ -45,20 +45,20 @@ export function commitCheckpoint(worktreeDir, segId, role, parentSha = null) {
 
   const commitSha = gitSync(worktreeDir, ["rev-parse", "HEAD"]);
   const diffBase = parentSha || "HEAD~1";
-  let numstat = "";
+  let numstat = null;
   let diffPatch = "";
   try {
     numstat = gitSync(worktreeDir, ["diff", "--numstat", diffBase, commitSha]);
     diffPatch = gitSync(worktreeDir, ["diff", "-U2", diffBase, commitSha]);
   } catch {
-    numstat = "";
+    numstat = null;
     diffPatch = "";
   }
 
   const filesChanged = [];
   let insertions = 0;
   let deletions = 0;
-  for (const line of numstat.split(/\r?\n/)) {
+  for (const line of (numstat ?? "").split(/\r?\n/)) {
     if (!line.trim()) continue;
     const [insRaw, delRaw, file] = line.split("\t");
     if (!file) continue;
@@ -76,7 +76,7 @@ export function commitCheckpoint(worktreeDir, segId, role, parentSha = null) {
     commitSha,
     diffStat,
     diffPatch: diffPatch.slice(0, 6000),
-    filesChanged,
+    filesChanged: numstat === null ? null : filesChanged,
     insertions,
     deletions,
   };
@@ -85,7 +85,7 @@ export function commitCheckpoint(worktreeDir, segId, role, parentSha = null) {
 export function runVerifyCommand(cwd, verifyCmd, signal) {
   return new Promise((resolve) => {
     if (!verifyCmd) {
-      return resolve({ passed: true, exitCode: 0, output: "No verify command", durationMs: 0 });
+      return resolve({ passed: null, skipped: true, exitCode: null, output: "No verify command", durationMs: 0 });
     }
     if (signal?.aborted) {
       return resolve({ passed: false, exitCode: 130, output: "ABORTED", durationMs: 0 });

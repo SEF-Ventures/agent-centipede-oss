@@ -31,6 +31,52 @@ Open `http://127.0.0.1:4173/studio.html` for the live Studio UI.
 
 ---
 
+## Run status vs. verification
+
+**Migration for existing consumers** — Machine `status` values and exit codes are unchanged. `SHIPPED` means the orchestration pipeline completed. It gives no assurance that a verifier ran. For automation, check the expected terminal status and require `verification.result === "passed"`. Show `displayStatus` to people. Use `centipede runs --format json` or the runs API to read these fields for new and legacy records.
+
+| Machine status | Verification passed | Verification skipped | Verification failed |
+| --- | --- | --- | --- |
+| `SHIPPED` | SHIPPED (VERIFIED) | COMPLETED (VERIFICATION SKIPPED) | COMPLETED (VERIFICATION FAILED) |
+| `HEALED` | HEALED (VERIFIED) | HEALED (VERIFICATION SKIPPED) | HEALED (VERIFICATION FAILED) |
+| All other statuses | Unchanged | Unchanged | Unchanged |
+
+A run with one unchecked segment has this `verification` object.
+
+```json
+{
+  "verifier": {
+    "command": null,
+    "result": "skipped",
+    "segments": { "passed": 0, "failed": 0, "skipped": 1 }
+  },
+  "scope": { "result": "skipped", "allowedPaths": [], "outOfScopeFiles": [] },
+  "result": "skipped"
+}
+```
+
+Only executed checks count. Any failed verifier makes the run fail verification. Otherwise the final segment must pass the verifier for the run to qualify as verified. A missing check counts as skipped. With an empty command, `runVerifyCommand(cwd, "")` now returns `skipped: true` and `passed: null`. An accepted heal without a verifier now records `verifyPassed: null` instead of `true`.
+
+Set `--allow "src/,test/"` on `run` or `check-pr` to check file paths. Scope is **skipped** without nonblank prefixes or when changed files are unavailable. It **passes** when every changed path starts with an allowed prefix, including an available empty diff. It **fails** if any path falls outside those prefixes. Across segments, any failure wins, then any pass, otherwise scope is skipped. A scope failure overrides a passing verifier. Scope alone cannot verify a run. Legacy records without scope evidence show skipped scope. `check-pr` JSON adds `scope`, including `checkedFiles`. The Markdown report and PR comment stay unchanged.
+
+### CLI examples
+
+In a Git checkout with default overrides, run `centipede run patch --repo . --chain "shell:tee app.txt"`. The following excerpts show the final summary with no verifier, then with `--verify "exit 1"`, then with `--verify "exit 0"`. These commands illustrate the three outcomes. Use your project's checks for actual verification.
+
+```text
+FINAL STATUS: SHIPPED | PURITY: 100% | DRIFT: 0% | OUTCOME: COMPLETED (VERIFICATION SKIPPED)
+VERIFIER: command=(none) | result=SKIPPED | segments passed=0 failed=0 skipped=1
+SCOPE: result=SKIPPED | allowed=(none)
+
+FINAL STATUS: SHIPPED | PURITY: 58% | DRIFT: 42% | OUTCOME: COMPLETED (VERIFICATION FAILED)
+VERIFIER: command=exit 1 | result=FAILED | segments passed=0 failed=1 skipped=0
+SCOPE: result=SKIPPED | allowed=(none)
+
+FINAL STATUS: SHIPPED | PURITY: 100% | DRIFT: 0% | OUTCOME: SHIPPED (VERIFIED)
+VERIFIER: command=exit 0 | result=PASSED | segments passed=1 failed=0 skipped=0
+SCOPE: result=SKIPPED | allowed=(none)
+```
+
 ## GitHub PR Drift Gate (`centipede check-pr`)
 
 Catch AI-authored PR drift in CI before human reviewers waste time:

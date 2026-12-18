@@ -3,6 +3,7 @@ import { detectCapabilities } from "../src/adapters.mjs";
 import { TractRunner } from "../src/engine.mjs";
 import { runGauntlet } from "../src/gauntlet.mjs";
 import { analyzePrDiff, formatPrMarkdown } from "../src/pr-gate.mjs";
+import { describeRun } from "../src/verification.mjs";
 import { StateStore } from "../src/store.mjs";
 import { createCentipedeServer } from "../server.mjs";
 
@@ -13,6 +14,19 @@ function parseFlag(name, fallback = null) {
   const idx = args.indexOf(name);
   if (idx >= 0 && idx + 1 < args.length) return args[idx + 1];
   return fallback;
+}
+
+function printScope(scope) {
+  const outside = scope.result === "failed" ? ` | out-of-scope=${scope.outOfScopeFiles.join(",")}` : "";
+  console.log(`SCOPE: result=${scope.result.toUpperCase()} | allowed=${scope.allowedPaths.join(",") || "(none)"}${outside}`);
+}
+
+function printOutcome(run, fields) {
+  const { verifier, scope } = run.verification;
+  const { passed, failed, skipped } = verifier.segments;
+  console.log(`FINAL STATUS: ${run.status} | ${fields} | OUTCOME: ${run.displayStatus}`);
+  console.log(`VERIFIER: command=${verifier.command || "(none)"} | result=${verifier.result.toUpperCase()} | segments passed=${passed} failed=${failed} skipped=${skipped}`);
+  printScope(scope);
 }
 
 function parseSegmentSpec(part, index) {
@@ -48,16 +62,17 @@ if (cmd === "doctor") {
 
 if (cmd === "runs") {
   const store = new StateStore();
-  const runs = store.getState().runs;
-  console.log("AGENT CENTIPEDE // PERSISTED RUNS");
-  for (const r of runs) {
-    const resectTag = r.resectedFrom ? ` [resected:${r.resectedFrom}@${r.resectedAt}]` : "";
-    console.log(`  ${r.id}  ${r.status.padEnd(8)}  purity=${String(r.purityPct).padStart(3)}%  drift=${r.driftPct}%${resectTag}  ${r.prompt.slice(0, 42)}`);
+  const runs = store.getState().runs.map(describeRun);
+  if (parseFlag("--format") === "json") {
+    console.log(JSON.stringify(runs, null, 2));
+  } else {
+    console.log("AGENT CENTIPEDE // PERSISTED RUNS");
+    for (const r of runs) {
+      const resectTag = r.resectedFrom ? ` [resected:${r.resectedFrom}@${r.resectedAt}]` : "";
+      console.log(`  ${r.id}  ${r.status.padEnd(8)}  purity=${String(r.purityPct).padStart(3)}%  drift=${r.driftPct}%${resectTag}  ${r.prompt.slice(0, 42)}  ${r.displayStatus}`);
+    }
   }
-  process.exit(0);
-}
-
-if (cmd === "serve") {
+} else if (cmd === "serve") {
   const port = Number(parseFlag("--port", process.env.PORT || "4173"));
   const { server } = createCentipedeServer();
   server.listen(port, "127.0.0.1", () => {
@@ -79,6 +94,7 @@ if (cmd === "serve") {
     segments,
     repoDir,
     verifyCmd,
+    allowedPaths: parseFlag("--allow")?.split(",") ?? [],
   });
 
   console.log(`SUTURED ${run.id} (${segments.length} segments): ${chainSpec}`);
@@ -89,7 +105,8 @@ if (cmd === "serve") {
       console.log(`  [${ev.log.ts}] ${ev.log.hop.padEnd(9)} ${ev.log.message}`);
     }
     if (ev.type === "run_complete" || ev.type === "run_halted" || ev.type === "run_aborted" || ev.type === "run_failed") {
-      console.log(`\nFINAL STATUS: ${ev.run.status} | PURITY: ${ev.run.purityPct}% | DRIFT: ${ev.run.driftPct}%`);
+      console.log();
+      printOutcome(ev.run, `PURITY: ${ev.run.purityPct}% | DRIFT: ${ev.run.driftPct}%`);
       const lastSeg = ev.run.segments[ev.run.segments.length - 1];
       if (lastSeg?.output) {
         console.log(`TAIL STDOUT:\n${lastSeg.output}`);
@@ -123,7 +140,7 @@ if (cmd === "serve") {
     }
     if (ev.type === "run_complete" || ev.type === "run_halted" || ev.type === "run_aborted" || ev.type === "run_failed") {
       console.log(`\nEXCISED: ${run.excisedSegment?.role} (${run.excisedSegment?.adapter}) | GRAFTED: ${graft.role} (${graft.adapter})`);
-      console.log(`FINAL STATUS: ${ev.run.status} | PURITY: ${ev.run.purityPct}% | DRIFT: ${ev.run.driftPct}%`);
+      printOutcome(ev.run, `PURITY: ${ev.run.purityPct}% | DRIFT: ${ev.run.driftPct}%`);
       process.exit(ev.type === "run_failed" ? 1 : 0);
     }
   });
@@ -148,7 +165,8 @@ if (cmd === "serve") {
   runner.on(`run:${run.id}`, (ev) => {
     if (ev.log) console.log(`  [${ev.log.ts}] ${ev.log.hop.padEnd(9)} ${ev.log.message}`);
     if (ev.type === "run_complete" || ev.type === "run_failed" || ev.type === "run_aborted") {
-      console.log(`\nFINAL STATUS: ${ev.run.status} | HEALED BY: ${ev.run.healedBy || "NONE"} | ATTEMPTS: ${ev.run.healAttempts}`);
+      console.log();
+      printOutcome(ev.run, `HEALED BY: ${ev.run.healedBy || "NONE"} | ATTEMPTS: ${ev.run.healAttempts}`);
       process.exit(ev.run.status === "HEALED" ? 0 : 1);
     }
   });
@@ -182,6 +200,7 @@ if (cmd === "serve") {
   } else {
     console.log(`AGENT CENTIPEDE // PR DRIFT GATE — ${report.status}`);
     console.log(`  DRIFT: ${report.driftPct}% (max ${report.maxDrift}%) | FILES: ${report.filesChanged} (+${report.insertions}/-${report.deletions})`);
+    printScope(report.scope);
     for (const f of report.findings) {
       console.log(`  [${f.severity}] ${f.code}: ${f.detail}`);
     }
@@ -208,11 +227,11 @@ if (cmd === "serve") {
 
 Usage:
   centipede doctor
-  centipede run "<prompt>" --chain "sim:planner|sim:coder|sim:reviewer|sim:deployer" [--repo <dir>] [--verify "<cmd>"]
+  centipede run "<prompt>" --chain "sim:planner|sim:coder|sim:reviewer|sim:deployer" [--repo <dir>] [--verify "<cmd>"] [--allow "src/,test/"]
   centipede resect <RUN-ID> --at <segmentNumber> --graft "sim:graft_fix"
   centipede heal <RUN-ID> [--fallbacks codex,claude,sim] [--max-attempts 3]
   centipede check-pr [--repo <dir>] [--base HEAD~1] [--head HEAD] [--allow "src/"] [--max-drift 35] [--format text|markdown|json]
   centipede gauntlet
-  centipede runs
+  centipede runs [--format text|json]
   centipede serve [--port 4173]`);
 }
