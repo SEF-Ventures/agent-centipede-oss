@@ -55,7 +55,7 @@ A run with one unchecked segment has this `verification` object.
 }
 ```
 
-Only executed checks count. Any failed verifier makes the run fail verification. Otherwise the final segment must pass the verifier for the run to qualify as verified. A missing check counts as skipped. With an empty command, `runVerifyCommand(cwd, "")` now returns `skipped: true` and `passed: null`. An accepted heal without a verifier now records `verifyPassed: null` instead of `true`.
+Only executed checks count. Any failed verifier makes the run fail verification. Otherwise the final segment must pass the verifier for the run to qualify as verified. A missing check counts as skipped. With an empty command, `runVerifyCommand(cwd, "")` now returns `skipped: true` and `passed: null`. An accepted heal without a verifier now records `verifyPassed: null` instead of `true`. Legacy records that stored `true` without a verifier command are read as skipped.
 
 Set `--allow "src/,test/"` on `run` or `check-pr` to check file paths. Scope is **skipped** without nonblank prefixes or when changed files are unavailable. It **passes** when every changed path starts with an allowed prefix, including an available empty diff. It **fails** if any path falls outside those prefixes. Across segments, any failure wins, then any pass, otherwise scope is skipped. A scope failure overrides a passing verifier. Scope alone cannot verify a run. Legacy records without scope evidence show skipped scope. `check-pr` JSON adds `scope`, including `checkedFiles`. The Markdown report and PR comment stay unchanged.
 

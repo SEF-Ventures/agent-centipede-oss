@@ -134,6 +134,9 @@ test("Fix of: SEF-2808 legacy and mixed checks preserve skips and earlier failur
   assert.equal(run.verification.result, "skipped");
   assert.equal(run.verification.scope.result, "skipped");
   assert.equal(legacy.verification, undefined);
+  const legacyHeal = describeRun({ status: "HEALED", verifyCmd: "", segments: [{ verifyPassed: true }] });
+  assert.equal(legacyHeal.displayStatus, "HEALED (VERIFICATION SKIPPED)");
+  assert.deepEqual(legacyHeal.verification.verifier, { command: null, result: "skipped", segments: { passed: 0, failed: 0, skipped: 1 } });
   const summarize = (...segments) => describeRun({ status: "HEALED", verifyCmd: "test", segments });
   assert.equal(summarize({ verifyPassed: true }, {}).verification.result, "skipped");
   assert.equal(summarize({ verifyPassed: false }, { verifyPassed: true }).displayStatus, "HEALED (VERIFICATION FAILED)");

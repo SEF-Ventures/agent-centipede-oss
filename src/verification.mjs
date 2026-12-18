@@ -19,14 +19,16 @@ export function evaluateScope({ allowedPaths, filesChanged } = {}) {
 export function summarizeVerification(run) {
   const segments = run.segments ?? [];
   const counts = { passed: 0, failed: 0, skipped: 0 };
-  for (const { verifyPassed } of segments) {
+  // No configured command means no verifier ran: legacy heal records stored `true` here.
+  const checks = segments.map((s) => (run.verifyCmd ? s.verifyPassed : null));
+  for (const verifyPassed of checks) {
     if (verifyPassed === true) counts.passed++;
     else if (verifyPassed === false) counts.failed++;
     else counts.skipped++;
   }
   const verifier = {
     command: run.verifyCmd || null,
-    result: counts.failed ? "failed" : segments.at(-1)?.verifyPassed === true ? "passed" : "skipped",
+    result: counts.failed ? "failed" : checks.at(-1) === true ? "passed" : "skipped",
     segments: counts,
   };
   const scope = {
