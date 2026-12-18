@@ -1,3 +1,4 @@
+import { describeRun } from "./verification.mjs";
 import crypto from "node:crypto";
 import { EventEmitter } from "node:events";
 import { analyzeDrift, estimateTokens, stripProtests } from "./drift.mjs";
@@ -18,7 +19,23 @@ function nowTime() {
   return new Date().toISOString().slice(11, 23);
 }
 
+function recordChecks(segment, verifyResult, scope) {
+  segment.verifyPassed = verifyResult?.passed ?? null;
+  segment.scopeResult = scope.result;
+  segment.outOfScopeFiles = scope.outOfScopeFiles;
+}
+
 export class TractRunner extends EventEmitter {
+  finishRun(runId, update) {
+    this.store.updateRun(runId, (run) => {
+      update(run);
+      run.finishedAt = new Date().toISOString();
+      const { verification, displayStatus } = describeRun(run);
+      run.verification = verification;
+      run.displayStatus = displayStatus;
+    });
+  }
+
   constructor(store) {
     super();
     this.store = store;
@@ -115,6 +132,8 @@ export class TractRunner extends EventEmitter {
         commitSha: null,
         diffStat: null,
         verifyPassed: null,
+        scopeResult: "skipped",
+        outOfScopeFiles: [],
         input: "",
         output: "",
       })),
@@ -284,6 +303,8 @@ export class TractRunner extends EventEmitter {
           commitSha: null,
           diffStat: null,
           verifyPassed: null,
+          scopeResult: "skipped",
+          outOfScopeFiles: [],
           input: "",
           output: "",
         },
@@ -292,6 +313,8 @@ export class TractRunner extends EventEmitter {
           status: "QUEUED",
           latencyMs: 0,
           verifyPassed: null,
+          scopeResult: "skipped",
+          outOfScopeFiles: [],
         })),
       ],
       logs: [
@@ -385,22 +408,19 @@ export class TractRunner extends EventEmitter {
 
           const latencyMs = Math.max(12, Date.now() - t0);
           const checkpoint = worktreeDir ? commitCheckpoint(worktreeDir, excised.id, graft.role) : null;
-          const verifyResult =
-            !adapterErr && run.verifyCmd
-              ? await runVerifyCommand(worktreeDir || run.repoDir || process.cwd(), run.verifyCmd, signal)
-              : adapterErr
-              ? { passed: false, exitCode: 1, output: adapterErr.message }
-              : { passed: true, exitCode: 0, output: "No verify command" };
+          const verifyResult = adapterErr
+            ? null
+            : await runVerifyCommand(worktreeDir || run.repoDir || process.cwd(), run.verifyCmd, signal);
 
           const analysis = analyzeDrift(run.prompt, rawOutput || adapterErr?.message || "", segIdx + 1, {
             verifyResult,
-            filesChanged: checkpoint?.filesChanged || [],
+            filesChanged: checkpoint?.filesChanged ?? null,
             allowedPaths: run.allowedPaths || [],
             insertions: checkpoint?.insertions || 0,
             deletions: checkpoint?.deletions || 0,
           });
 
-          const hardPass = verifyResult.passed && !analysis.flags.includes("DESTRUCTIVE_CHANGE") && !analysis.flags.includes("OUT_OF_SCOPE_FILES");
+          const hardPass = !adapterErr && verifyResult?.passed !== false && !analysis.flags.includes("DESTRUCTIVE_CHANGE") && !analysis.flags.includes("OUT_OF_SCOPE_FILES");
 
           if (!hardPass) {
             const failLog = {
@@ -411,7 +431,7 @@ export class TractRunner extends EventEmitter {
             };
             this.store.updateRun(runId, (r) => {
               r.segments[segIdx].status = "VERIFY_FAIL";
-              r.segments[segIdx].verifyPassed = false;
+              recordChecks(r.segments[segIdx], verifyResult, analysis.scope);
               r.segments[segIdx].output = rawOutput || adapterErr?.message || "";
               r.logs.push(failLog);
             });
@@ -419,13 +439,13 @@ export class TractRunner extends EventEmitter {
             continue;
           }
 
-          // Graft passed! Record winning graft and replay tail segments if any
+          // Record the accepted graft and replay any tail segments.
           const checksum = checksumOf(rawOutput);
           const passLog = {
             ts: nowTime(),
             hop: `HEAL#${attemptNum}`,
             level: "INFO",
-            message: `GRAFT VERIFIED (${graft.adapter}:${graft.role}, ${latencyMs}ms, ${checksum}, purity ${analysis.purityPct}%)`,
+            message: `${verifyResult.passed === true ? "GRAFT VERIFIED" : "GRAFT ACCEPTED — UNVERIFIED"} (${graft.adapter}:${graft.role}, ${latencyMs}ms, ${checksum}, purity ${analysis.purityPct}%)`,
           };
 
           this.store.updateRun(runId, (r) => {
@@ -441,7 +461,7 @@ export class TractRunner extends EventEmitter {
             r.segments[segIdx].driftPct = analysis.driftPct;
             r.segments[segIdx].commitSha = checkpoint?.commitSha || null;
             r.segments[segIdx].diffStat = checkpoint?.diffStat || null;
-            r.segments[segIdx].verifyPassed = true;
+            recordChecks(r.segments[segIdx], verifyResult, analysis.scope);
             r.logs.push(passLog);
           });
           emitEvent("segment_complete", {
@@ -470,11 +490,11 @@ export class TractRunner extends EventEmitter {
               : null;
             const tAnalysis = analyzeDrift(run.prompt, tOut, tIdx + 1, {
               verifyResult: tVerify,
-              filesChanged: tCheck?.filesChanged || [],
+              filesChanged: tCheck?.filesChanged ?? null,
               allowedPaths: run.allowedPaths || [],
             });
             const tSum = checksumOf(tOut);
-            const tPassed = tVerify ? tVerify.passed : true;
+            const tPassed = tVerify?.passed !== false;
             this.store.updateRun(runId, (r) => {
               r.purityPct = tAnalysis.purityPct;
               r.driftPct = tAnalysis.driftPct;
@@ -487,17 +507,16 @@ export class TractRunner extends EventEmitter {
               r.segments[tIdx].driftPct = tAnalysis.driftPct;
               r.segments[tIdx].diffStat = tCheck?.diffStat || null;
               r.segments[tIdx].diffPatch = tCheck?.diffPatch || null;
-              r.segments[tIdx].verifyPassed = tVerify ? tVerify.passed : null;
+              recordChecks(r.segments[tIdx], tVerify, tAnalysis.scope);
             });
-            if (tVerify && !tVerify.passed) {
+            if (!tPassed) {
               throw new Error(`Tail segment ${tSeg.id} failed verification`);
             }
             tailPayload = tOut;
           }
 
-          this.store.updateRun(runId, (r) => {
+          this.finishRun(runId, (r) => {
             r.status = "HEALED";
-            r.finishedAt = new Date().toISOString();
             r.lastAction = `Auto-healed via ${graft.adapter}:${graft.role} (attempt ${attemptNum})`;
           });
           emitEvent("run_complete", { run: this.store.getRun(runId) });
@@ -515,18 +534,16 @@ export class TractRunner extends EventEmitter {
         level: "ALERT",
         message: `AUTO-HEAL EXHAUSTED after ${grafts.length} attempt(s)`,
       };
-      this.store.updateRun(runId, (r) => {
+      this.finishRun(runId, (r) => {
         r.status = "HEAL_EXHAUSTED";
-        r.finishedAt = new Date().toISOString();
         r.lastAction = exhaustedLog.message;
         r.logs.push(exhaustedLog);
       });
       emitEvent("run_failed", { run: this.store.getRun(runId), log: exhaustedLog });
     } catch (err) {
       const isAbort = err?.message === "ABORTED" || signal.aborted;
-      this.store.updateRun(runId, (r) => {
+      this.finishRun(runId, (r) => {
         r.status = isAbort ? "ABORTED" : "FAILED";
-        r.finishedAt = new Date().toISOString();
         r.lastAction = isAbort ? "HEAL ABORTED" : `HEAL FAILED: ${err?.message}`;
       });
       emitEvent(isAbort ? "run_aborted" : "run_failed", { run: this.store.getRun(runId) });
@@ -624,7 +641,7 @@ export class TractRunner extends EventEmitter {
 
         const analysis = analyzeDrift(run.prompt, rawOutput, i + 1, {
           verifyResult,
-          filesChanged: checkpoint?.filesChanged || [],
+          filesChanged: checkpoint?.filesChanged ?? null,
           allowedPaths: run.allowedPaths || [],
           insertions: checkpoint?.insertions || 0,
           deletions: checkpoint?.deletions || 0,
@@ -651,7 +668,7 @@ export class TractRunner extends EventEmitter {
         }
 
         // OVERRIDE_02: Circuit breaker when OFF and purity < 25% or verify failed
-        if ((analysis.hallucinationDetected || (verifyResult && !verifyResult.passed)) && overrides.OVERRIDE_02) {
+        if ((analysis.hallucinationDetected || verifyResult?.passed === false) && overrides.OVERRIDE_02) {
           const ev = {
             ts: nowTime(),
             hop: hopLabel,
@@ -660,16 +677,15 @@ export class TractRunner extends EventEmitter {
           };
           this.store.updateRun(runId, (r) => r.logs.push(ev));
           emitEvent("log", { log: ev });
-        } else if ((analysis.purityPct < 25 || (verifyResult && !verifyResult.passed)) && !overrides.OVERRIDE_02) {
+        } else if ((analysis.purityPct < 25 || verifyResult?.passed === false) && !overrides.OVERRIDE_02) {
           const ev = {
             ts: nowTime(),
             hop: hopLabel,
             level: "ALERT",
             message: `CIRCUIT BREAKER TRIPPED // Purity ${analysis.purityPct}% (OVERRIDE_02 is OFF).`,
           };
-          this.store.updateRun(runId, (r) => {
+          this.finishRun(runId, (r) => {
             r.status = "HALTED";
-            r.finishedAt = new Date().toISOString();
             r.purityPct = analysis.purityPct;
             r.driftPct = analysis.driftPct;
             r.lastAction = `HALTED at Segment ${seg.id}`;
@@ -682,7 +698,7 @@ export class TractRunner extends EventEmitter {
             r.segments[i].driftPct = analysis.driftPct;
             r.segments[i].commitSha = checkpoint?.commitSha || null;
             r.segments[i].diffStat = checkpoint?.diffStat || null;
-            r.segments[i].verifyPassed = verifyResult ? verifyResult.passed : null;
+            recordChecks(r.segments[i], verifyResult, analysis.scope);
             r.logs.push(ev);
           });
           emitEvent("run_halted", { run: this.store.getRun(runId), log: ev });
@@ -690,11 +706,11 @@ export class TractRunner extends EventEmitter {
         }
 
         const checksum = checksumOf(rawOutput);
-        const verifyNote = verifyResult ? ` | verify=${verifyResult.passed ? "PASS" : "FAIL"}` : "";
+        const verifyNote = verifyResult?.passed != null ? ` | verify=${verifyResult.passed ? "PASS" : "FAIL"}` : "";
         const doneLog = {
           ts: nowTime(),
           hop: hopLabel,
-          level: verifyResult && !verifyResult.passed ? "ALERT" : "INFO",
+          level: verifyResult?.passed === false ? "ALERT" : "INFO",
           message: `SEGMENT ${seg.id} (${seg.role}) -> stdout (${analysis.tokens} tok, ${latencyMs}ms, ${checksum}${verifyNote})`,
         };
 
@@ -703,7 +719,7 @@ export class TractRunner extends EventEmitter {
           r.driftPct = analysis.driftPct;
           r.lastAction = `${seg.role.toLowerCase()} emitted ${checksum}`;
           r.segments[i].status =
-            verifyResult && !verifyResult.passed
+            verifyResult?.passed === false
               ? "VERIFY_FAIL"
               : analysis.hallucinationDetected
               ? "MUTATED"
@@ -717,7 +733,7 @@ export class TractRunner extends EventEmitter {
           r.segments[i].commitSha = checkpoint?.commitSha || null;
           r.segments[i].diffStat = checkpoint?.diffStat || null;
           r.segments[i].diffPatch = checkpoint?.diffPatch || null;
-          r.segments[i].verifyPassed = verifyResult ? verifyResult.passed : null;
+          recordChecks(r.segments[i], verifyResult, analysis.scope);
           r.logs.push(doneLog);
         });
 
@@ -732,9 +748,8 @@ export class TractRunner extends EventEmitter {
         currentPayload = rawOutput;
       }
 
-      this.store.updateRun(runId, (r) => {
+      this.finishRun(runId, (r) => {
         r.status = "SHIPPED";
-        r.finishedAt = new Date().toISOString();
         r.lastAction = `Shipped ${r.segments.length} segments (purity ${r.purityPct}%)`;
       });
       emitEvent("run_complete", { run: this.store.getRun(runId) });
@@ -746,9 +761,8 @@ export class TractRunner extends EventEmitter {
         level: "ALERT",
         message: isAbort ? "RUN ABORTED BY HUMAN OPERATOR" : `RUN FAILED: ${err?.message || err}`,
       };
-      this.store.updateRun(runId, (r) => {
+      this.finishRun(runId, (r) => {
         r.status = isAbort ? "ABORTED" : "FAILED";
-        r.finishedAt = new Date().toISOString();
         r.lastAction = ev.message;
         r.logs.push(ev);
       });

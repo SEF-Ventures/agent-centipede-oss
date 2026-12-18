@@ -237,8 +237,14 @@
     currentRunSnapshot = run;
     const titleEl = document.getElementById("vitals-tract-title");
     if (titleEl) {
-      const cls = run.status === "RUNNING" ? "txt-green" : run.status === "SHIPPED" ? "txt-green" : "txt-crimson";
-      titleEl.innerHTML = `AGENT CENTIPEDE // ${run.id} (${run.tractName}) // <span class="${cls}">${run.status}</span>`;
+      const { result, verifier, scope } = run.verification || {};
+      const status = document.createElement("span");
+      const completed = run.status === "SHIPPED" || run.status === "HEALED";
+      status.className = run.status === "RUNNING" || (completed && result === "passed") ? "txt-green"
+        : completed && result === "skipped" ? "txt-amber" : "txt-crimson";
+      status.textContent = run.displayStatus || run.status;
+      titleEl.replaceChildren(`AGENT CENTIPEDE // ${run.id} (${run.tractName}) // `, status);
+      titleEl.title = `Verifier: ${verifier?.command || "(none)"} (${verifier?.result || "skipped"}) | Scope: ${scope?.result || "skipped"}`;
     }
 
     const readout = document.getElementById("vitals-purity-readout");

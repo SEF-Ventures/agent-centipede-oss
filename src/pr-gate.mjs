@@ -1,3 +1,4 @@
+import { evaluateScope } from "./verification.mjs";
 import { execFileSync } from "node:child_process";
 
 const ASSERTION_RE = /\b(?:test|it|describe|assert|expect)\s*\(|\bassert\./;
@@ -42,13 +43,8 @@ export function analyzePrDiff({
     totalDeletions += del;
   }
 
-  const normalizedAllow = allowedPaths.map((p) => p.trim()).filter(Boolean);
-  const outOfScopeFiles =
-    normalizedAllow.length > 0
-      ? files
-          .map((f) => f.file)
-          .filter((f) => !normalizedAllow.some((prefix) => f.startsWith(prefix)))
-      : [];
+  const scope = evaluateScope({ allowedPaths, filesChanged: files.map((f) => f.file) });
+  const { outOfScopeFiles } = scope;
 
   let currentFile = "";
   let addedAssertions = 0;
@@ -135,6 +131,7 @@ export function analyzePrDiff({
     insertions: totalInsertions,
     deletions: totalDeletions,
     outOfScopeFiles,
+    scope,
     netDeletedAssertions,
     findings,
   };

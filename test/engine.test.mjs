@@ -80,6 +80,8 @@ test("engine pipes real shell subprocess stdout -> stdin and fails on nonzero ex
   await waitRunEnd(runner, run.id);
   const finalRun = store.getRun(run.id);
   assert.equal(finalRun.status, "SHIPPED");
+  assert.equal(finalRun.verification.result, "skipped");
+  assert.equal(finalRun.displayStatus, "COMPLETED (VERIFICATION SKIPPED)");
   assert.equal(finalRun.segments[0].output, "FIX CHECKOUT TIMEZONE");
   assert.equal(finalRun.segments[1].output, "FIX CHECKOUT TIMEZONE::SHIPPED");
 

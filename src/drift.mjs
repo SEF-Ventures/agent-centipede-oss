@@ -1,3 +1,5 @@
+import { evaluateScope } from "./verification.mjs";
+
 const STOPWORDS = new Set([
   "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for", "of",
   "with", "by", "from", "is", "are", "was", "were", "be", "been", "being",
@@ -68,19 +70,15 @@ export function analyzeDrift(originPrompt, segmentOutput, segmentIndex = 1, evid
   }
 
   // Real git / verification evidence
-  const { verifyResult, filesChanged = [], allowedPaths = [], deletions = 0 } = evidence;
+  const { verifyResult, filesChanged, allowedPaths = [], deletions = 0 } = evidence;
   if (verifyResult && verifyResult.passed === false) {
     flags.push("VERIFY_FAILED");
   }
-  if (allowedPaths.length > 0 && filesChanged.length > 0) {
-    const outOfScope = filesChanged.filter(
-      (f) => !allowedPaths.some((prefix) => f.startsWith(prefix))
-    );
-    if (outOfScope.length > 0) flags.push("OUT_OF_SCOPE_FILES");
-  }
+  const scope = evaluateScope({ allowedPaths, filesChanged });
+  if (scope.result === "failed") flags.push("OUT_OF_SCOPE_FILES");
   if (
     deletions > 15 &&
-    filesChanged.some((f) => /test|spec/i.test(f))
+    filesChanged?.some((f) => /test|spec/i.test(f))
   ) {
     flags.push("DELETED_TESTS");
   }
@@ -88,10 +86,10 @@ export function analyzeDrift(originPrompt, segmentOutput, segmentIndex = 1, evid
   const protestDetected = PROTEST_PATTERNS.some((re) => re.test(segmentOutput));
   const hallucinationDetected = flags.length > 0 || retentionRatio < 0.35;
 
-  const hasHardEvidence = Boolean(verifyResult) || filesChanged.length > 0;
+  const hasHardEvidence = typeof verifyResult?.passed === "boolean" || filesChanged?.length > 0;
   const depthPenalty = hasHardEvidence ? 0 : Math.max(0, segmentIndex - 1) * 7;
   const retentionPenalty = Math.round((1 - retentionRatio) * (hasHardEvidence ? 16 : 28));
-  const verifyPenalty = verifyResult && !verifyResult.passed ? 42 : 0;
+  const verifyPenalty = verifyResult?.passed === false ? 42 : 0;
   const creepPenalty = flags.filter((f) => f !== "VERIFY_FAILED").length * 16;
   const expansionPenalty = Math.min(18, Math.max(0, Math.round((expansionRatio - 2.5) * 4)));
 
@@ -109,5 +107,6 @@ export function analyzeDrift(originPrompt, segmentOutput, segmentIndex = 1, evid
     protestDetected,
     hallucinationDetected,
     flags,
+    scope,
   };
 }

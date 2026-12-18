@@ -20,6 +20,7 @@
     "src/engine.mjs",
     "src/pr-gate.mjs",
     "src/store.mjs",
+    "src/verification.mjs",
     "src/worktree.mjs",
     "action.yml",
     "server.mjs",
@@ -37,7 +38,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test/engine.test.mjs",
+    "test": "node --test test/*.test.mjs",
     "doctor": "node bin/centipede.mjs doctor",
     "check-pr": "node bin/centipede.mjs check-pr"
   },
