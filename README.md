@@ -12,22 +12,24 @@ When you chain Claude Code, Codex, and shell tools together, one bad hop silentl
 
 ```bash
 # 1. Check detected local agent CLIs (claude, codex, agy, node, git)
-npx agent-centipede doctor
+npx github:SEF-Ventures/agent-centipede-oss doctor
 
 # 2. Pipe agents end-to-end inside an isolated git worktree with a verify check
-npx agent-centipede run "Fix checkout timezone bug" \
+npx github:SEF-Ventures/agent-centipede-oss run "Fix checkout timezone bug" \
   --repo . \
   --verify "npm test" \
   --chain "claude:planner|codex:coder|shell:npm test"
 
 # 3. Pinpoint the segment that broke the build, amputate it, and graft a rival model
-npx agent-centipede resect RUN-8841 --at 3 --graft "codex:reviewer"
+npx github:SEF-Ventures/agent-centipede-oss resect RUN-8841 --at 3 --graft "codex:reviewer"
 
 # 4. Launch the local Swiss Clinical Studio (Tract Canvas, Live Vitals, Context Autopsy)
-npx agent-centipede serve
+npx github:SEF-Ventures/agent-centipede-oss serve
 ```
 
-Open `http://127.0.0.1:4173/studio.html` for the live Studio UI.
+Open the Studio URL that `serve` prints. Its `#token=...` fragment authorizes that browser tab to start and change runs, so treat it like a password. Without it, Studio is read-only.
+
+The server listens on `127.0.0.1` and answers only loopback `Host` values. API mutations need a same-origin `Origin` header, and all of them except pilot intake also need the token in `X-Centipede-Token`.
 
 ---
 
@@ -108,7 +110,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - uses: SEF-Ventures/agent-centipede-oss@v0.8.4
+      - uses: SEF-Ventures/agent-centipede-oss@main # pin a commit SHA; tags up to v1.0.0 allow script injection via `spec`
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:

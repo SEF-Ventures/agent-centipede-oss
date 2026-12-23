@@ -151,7 +151,7 @@ test("Fix of: SEF-2808 API, postmortem and Studio expose verification", async (t
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}/api`;
   const { run } = await fetch(base + "/runs", {
-    method: "POST", headers: { "X-Centipede-Token": sessionToken, "Content-Type": "application/json" },
+    method: "POST", headers: { Origin: new URL(base).origin, "X-Centipede-Token": sessionToken, "Content-Type": "application/json" },
     body: JSON.stringify({ prompt: "patch", segments: [{ ...segment, command: "cat" }], allowedPaths: ["src/"] }),
   }).then((r) => r.json());
   assert.equal(run.displayStatus, "RUNNING");
