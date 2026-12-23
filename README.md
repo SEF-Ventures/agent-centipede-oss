@@ -110,7 +110,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - uses: SEF-Ventures/agent-centipede-oss@main # pin a commit SHA; tags up to v1.0.0 allow script injection via `spec`
+      - uses: SEF-Ventures/agent-centipede-oss@v1.0.1 # or pin the v1.0.1 commit SHA; tags up to v1.0.0 allow script injection via `spec`
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
