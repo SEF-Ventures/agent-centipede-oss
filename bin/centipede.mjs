@@ -7,7 +7,7 @@ import { runGauntlet } from "../src/gauntlet.mjs";
 import { analyzePrDiff, formatPrMarkdown } from "../src/pr-gate.mjs";
 import { describeRun } from "../src/verification.mjs";
 import { StateStore } from "../src/store.mjs";
-import { createCentipedeServer } from "../server.mjs";
+import { createCentipedeServer, studioUrl } from "../server.mjs";
 
 const args = process.argv.slice(2);
 const cmd = args[0] || "help";
@@ -76,9 +76,9 @@ if (cmd === "runs") {
   }
 } else if (cmd === "serve") {
   const port = Number(parseFlag("--port", process.env.PORT || "4173"));
-  const { server } = createCentipedeServer();
+  const { server, sessionToken } = createCentipedeServer();
   server.listen(port, "127.0.0.1", () => {
-    console.log(`AGENT CENTIPEDE // STUDIO listening at http://127.0.0.1:${port}/studio.html`);
+    console.log(`AGENT CENTIPEDE // STUDIO listening at ${studioUrl(port, sessionToken)}`);
   });
 } else if (cmd === "run") {
   const prompt = args[1] && !args[1].startsWith("--") ? args[1] : "Fix the date picker timezone bug on checkout.";

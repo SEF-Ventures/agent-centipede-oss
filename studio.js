@@ -9,12 +9,31 @@
   let currentRunSnapshot = null;
   let latestPersistedRunId = "RUN-8841";
   let ecgSpikeBoost = 0;
-  let sessionToken = "";
 
-  const authHeaders = (extra = {}) => ({
-    ...extra,
-    ...(sessionToken ? { "X-Centipede-Token": sessionToken } : {}),
-  });
+  // The per-process token arrives in the URL fragment printed by the server, which
+  // browsers never send over HTTP. Keep it for this tab and scrub it from the address bar.
+  const TOKEN_KEY = "centipede-token";
+  const captureToken = () => {
+    const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
+    if (!token) return;
+    sessionStorage.setItem(TOKEN_KEY, token);
+    history.replaceState(null, "", "#canvas");
+  };
+  captureToken();
+  window.addEventListener("hashchange", captureToken);
+
+  // Agent and shell output is untrusted: strings only ever become text nodes here.
+  const el = (tag, className, ...children) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(...children.map((c) => (c instanceof Node ? c : String(c ?? ""))));
+    return node;
+  };
+
+  const authHeaders = (extra = {}) => {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    return { ...extra, ...(token ? { "X-Centipede-Token": token } : {}) };
+  };
 
   const showToast = (msg) => {
     if (!toastEl) return;
@@ -146,21 +165,27 @@
     const chain = document.getElementById("node-chain");
     if (!chain || !spec) return;
 
-    const pipe = document.createElement("div");
-    pipe.className = "conduit-pipe";
-    pipe.innerHTML = `<span class="conduit-label">stdout → stdin</span><div class="conduit-track"><span class="conduit-arrow">→</span></div>`;
+    const pipe = el(
+      "div",
+      "conduit-pipe",
+      el("span", "conduit-label", "stdout → stdin"),
+      el("div", "conduit-track", el("span", "conduit-arrow", "→"))
+    );
 
-    const node = document.createElement("article");
-    node.className = "agent-node";
+    const node = el(
+      "article",
+      "agent-node",
+      el(
+        "div",
+        "node-head",
+        el("span", "node-id", `${spec.id} ${spec.name}`),
+        el("span", "node-pill pill-muted", el("span", "dot-green"), " SUTURED")
+      ),
+      el("div", "node-sub", spec.sub),
+      el("pre", "node-code", spec.code),
+      el("div", "node-foot", el("div", "", "STATUS: SUTURED // READY"))
+    );
     node.dataset.node = spec.id;
-    node.innerHTML = `
-      <div class="node-head">
-        <span class="node-id">${spec.id} ${spec.name}</span>
-        <span class="node-pill pill-muted"><span class="dot-green"></span> SUTURED</span>
-      </div>
-      <div class="node-sub">${spec.sub}</div>
-      <pre class="node-code">${spec.code}</pre>
-      <div class="node-foot"><div>STATUS: SUTURED // READY</div></div>`;
 
     nodeData[spec.id] = {
       id: spec.id,
@@ -219,14 +244,8 @@
 
   const appendTerminalLine = (log) => {
     if (!termLines || !log) return;
-    const div = document.createElement("div");
-    div.className = "t-line";
-    const msgHtml =
-      log.level === "ALERT"
-        ? `<span class="tag-crimson">${log.message}</span>`
-        : log.message;
-    div.innerHTML = `<span class="t-ts">${log.ts} [${log.hop}]</span> ${msgHtml}`;
-    termLines.appendChild(div);
+    const message = log.level === "ALERT" ? el("span", "tag-crimson", log.message) : log.message;
+    termLines.appendChild(el("div", "t-line", el("span", "t-ts", `${log.ts} [${log.hop}]`), " ", message));
     while (termLines.children.length > 13) {
       termLines.removeChild(termLines.firstChild);
     }
@@ -252,40 +271,56 @@
     const purity = run.purityPct ?? 100;
     if (readout) {
       const tag = purity < 30 ? "[CRITICAL DECAY]" : purity < 70 ? "[DRIFTING]" : "[NOMINAL]";
-      readout.innerHTML = `Context Purity: <span class="${purity < 30 ? "txt-crimson" : "txt-green"}">${purity}% ${tag}</span>`;
+      readout.replaceChildren(
+        "Context Purity: ",
+        el("span", purity < 30 ? "txt-crimson" : "txt-green", `${purity}% ${tag}`)
+      );
     }
     if (bar) bar.style.width = `${purity}%`;
 
     if (railEl) {
-      railEl.innerHTML = run.segments
-        .map((s) => {
+      railEl.replaceChildren(
+        ...run.segments.map((s) => {
           const cls =
             s.status === "ACTIVE"
               ? "seg-active"
               : s.status === "COMPLETED" || s.status === "MUTATED" || s.status === "SHIPPED"
               ? "seg-done"
               : "seg-idle";
-          const icon = s.status === "ACTIVE" ? "∿" : cls === "seg-done" ? `<span class="chk-green">✓</span>` : "○";
+          const icon = s.status === "ACTIVE" ? "∿" : cls === "seg-done" ? el("span", "chk-green", "✓") : "○";
           const sub =
             s.status === "ACTIVE"
               ? "// ACTIVE // EXEC"
               : cls === "seg-done"
               ? `// ${s.status} - ${s.latencyMs}ms`
               : `// ${s.status}`;
-          return `<div class="rail-seg ${cls}"><div class="rail-seg-title">${icon} [${s.id} ${s.role}]</div><div class="rail-seg-sub">${sub}</div></div>`;
+          return el(
+            "div",
+            `rail-seg ${cls}`,
+            el("div", "rail-seg-title", icon, ` [${s.id} ${s.role}]`),
+            el("div", "rail-seg-sub", sub)
+          );
         })
-        .join("");
+      );
     }
 
     if (tableBodyEl) {
-      tableBodyEl.innerHTML = run.segments
-        .map((s) => {
+      tableBodyEl.replaceChildren(
+        ...run.segments.map((s) => {
           const lat = s.latencyMs ? `${s.latencyMs}ms` : "--";
           const barCls = s.status === "MUTATED" || s.status === "HALTED" ? "bg-amber" : s.status === "QUEUED" ? "bg-dim" : "bg-green";
           const stCls = s.status === "MUTATED" || s.status === "HALTED" ? "txt-amber" : s.status === "QUEUED" ? "txt-muted" : "txt-green";
-          return `<tr><td>${s.id} ${s.role}</td><td>${lat}</td><td>${s.purityPct}%</td><td class="${stCls}">${s.status}</td><td><span class="mini-bar ${barCls}" style="width: 36px"></span></td></tr>`;
+          return el(
+            "tr",
+            "",
+            el("td", "", `${s.id} ${s.role}`),
+            el("td", "", lat),
+            el("td", "", `${s.purityPct}%`),
+            el("td", stCls, s.status),
+            el("td", "", el("span", `mini-bar ${barCls}`))
+          );
         })
-        .join("");
+      );
     }
 
     // Update Live Git Diff pane with latest segment diffPatch or synthesized output diff
@@ -299,17 +334,21 @@
           : `SEG ${lastActive.id} (${lastActive.role}) // ${lastActive.checksum}`;
       }
       const rawText = lastActive.diffPatch || `+ [${lastActive.id} ${lastActive.role}] ${lastActive.output}`;
-      const esc = (str) => str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      diffStreamEl.innerHTML = rawText
-        .split(/\r?\n/)
-        .slice(0, 45)
-        .map((line) => {
-          if (line.startsWith("+")) return `<span class="diff-add">${esc(line)}</span>`;
-          if (line.startsWith("-")) return `<span class="diff-del">${esc(line)}</span>`;
-          if (line.startsWith("@@")) return `<span class="diff-hunk">${esc(line)}</span>`;
-          return esc(line);
-        })
-        .join("\n");
+      diffStreamEl.replaceChildren(
+        ...rawText
+          .split(/\r?\n/)
+          .slice(0, 45)
+          .flatMap((line, i) => {
+            const cls = line.startsWith("+")
+              ? "diff-add"
+              : line.startsWith("-")
+              ? "diff-del"
+              : line.startsWith("@@")
+              ? "diff-hunk"
+              : "";
+            return [i > 0 ? "\n" : "", cls ? el("span", cls, line) : line];
+          })
+      );
     }
   };
 
@@ -342,7 +381,7 @@
 
       activeRunId = data.runId;
       latestPersistedRunId = data.runId;
-      if (termLines) termLines.innerHTML = "";
+      if (termLines) termLines.replaceChildren();
       renderRunVitals(data.run);
       switchView("vitals");
       showToast(`EXECUTING ${data.runId} (${nodes.length} SEGMENTS)`);
@@ -569,7 +608,7 @@
 
         activeRunId = data.runId;
         latestPersistedRunId = data.runId;
-        if (termLines) termLines.innerHTML = "";
+        if (termLines) termLines.replaceChildren();
         renderRunVitals(data.run);
         switchView("vitals");
         showToast(`AUTO-HEALING ${data.run.resectedFrom} -> ${data.runId}`);
@@ -630,7 +669,7 @@
 
         activeRunId = data.runId;
         latestPersistedRunId = data.runId;
-        if (termLines) termLines.innerHTML = "";
+        if (termLines) termLines.replaceChildren();
         renderRunVitals(data.run);
         switchView("vitals");
         showToast(`RESECTED ${data.run.resectedFrom} -> ${data.runId}`);
@@ -772,11 +811,18 @@
       renderBayUI();
       const patch = {};
       patch[overrideKeys[idx]] = t.checked;
-      await fetch("/api/overrides", {
+      const res = await fetch("/api/overrides", {
         method: "PUT",
         headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(patch),
       });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        t.checked = !t.checked;
+        renderBayUI();
+        showToast(data.error || "OVERRIDE NOT SAVED");
+        return;
+      }
       showToast(`${overrideKeys[idx]} -> ${t.checked ? "ON" : "OFF"} (SAVED)`);
     });
   });
@@ -787,7 +833,6 @@
       const res = await fetch("/api/state");
       if (!res.ok) return;
       const state = await res.json();
-      if (state.sessionToken) sessionToken = state.sessionToken;
 
       // Host capabilities pill
       const capsPill = document.getElementById("host-caps-pill");
@@ -821,37 +866,31 @@
 
       const fleetBody = document.getElementById("fleet-table-body");
       if (fleetBody && Array.isArray(state.runs)) {
-        fleetBody.innerHTML = state.runs
-          .map((r) => {
+        fleetBody.replaceChildren(
+          ...state.runs.map((r) => {
             const isPanic = r.purityPct < 20 || r.status === "HALTED";
             const purityCls = r.purityPct < 25 ? "txt-crimson" : r.purityPct >= 60 ? "txt-green" : "";
-            const statusHtml =
-              r.status === "HALTED"
-                ? `<span class="badge-crimson-sm">▲ HALTED</span>`
-                : isPanic
-                ? `<span class="badge-crimson-sm">▲ PANIC-MERGING</span>`
-                : `<span class="dot-green"></span> ${r.status}`;
-            return `<tr class="fleet-row ${isPanic ? "row-panic" : ""}" data-run-id="${r.id}">
-              <td><div class="tract-id">${r.id}</div><div class="tract-name">${r.tractName}</div></td>
-              <td>${r.segments.length}</td>
-              <td class="${purityCls}">${r.purityPct}%</td>
-              <td>${statusHtml}</td>
-              <td class="${isPanic ? "txt-crimson" : ""}">${r.lastAction}</td>
-            </tr>`;
-          })
-          .join("");
-
-        fleetBody.querySelectorAll(".fleet-row").forEach((row) => {
-          row.addEventListener("click", () => {
-            const found = state.runs.find((x) => x.id === row.dataset.runId);
-            if (found) {
-              hydrateAutopsyFromRun(found);
-              renderRunVitals(found);
+            const status = isPanic
+              ? [el("span", "badge-crimson-sm", r.status === "HALTED" ? "▲ HALTED" : "▲ PANIC-MERGING")]
+              : [el("span", "dot-green"), ` ${r.status}`];
+            const row = el(
+              "tr",
+              `fleet-row ${isPanic ? "row-panic" : ""}`,
+              el("td", "", el("div", "tract-id", r.id), el("div", "tract-name", r.tractName)),
+              el("td", "", r.segments.length),
+              el("td", purityCls, `${r.purityPct}%`),
+              el("td", "", ...status),
+              el("td", isPanic ? "txt-crimson" : "", r.lastAction)
+            );
+            row.addEventListener("click", () => {
+              hydrateAutopsyFromRun(r);
+              renderRunVitals(r);
               switchView("autopsy");
-              showToast(`LOADED AUTOPSY FOR ${found.id}`);
-            }
-          });
-        });
+              showToast(`LOADED AUTOPSY FOR ${r.id}`);
+            });
+            return row;
+          })
+        );
       }
 
       if (state.runs?.length > 0 && !currentRunSnapshot) {
@@ -865,16 +904,21 @@
         const strip = document.getElementById("fleet-gauntlet-strip");
         if (strip && gData.available && Array.isArray(gData.arms)) {
           strip.hidden = false;
-          strip.innerHTML = gData.arms
-            .map((arm) => {
-              const cls = arm.passed ? "txt-green" : "txt-crimson";
-              return `<div class="gauntlet-arm">
-                <div class="gauntlet-arm-title">GAUNTLET // ${arm.label}</div>
-                <div class="gauntlet-arm-score ${cls}">${arm.passedTests}/${arm.totalTests} TESTS (${arm.passed ? "PASS" : "FAIL"})</div>
-                <div class="gauntlet-arm-meta">${arm.durationSec}s // ${arm.diffStat || "0 changes"}</div>
-              </div>`;
-            })
-            .join("");
+          strip.replaceChildren(
+            ...gData.arms.map((arm) =>
+              el(
+                "div",
+                "gauntlet-arm",
+                el("div", "gauntlet-arm-title", `GAUNTLET // ${arm.label}`),
+                el(
+                  "div",
+                  `gauntlet-arm-score ${arm.passed ? "txt-green" : "txt-crimson"}`,
+                  `${arm.passedTests}/${arm.totalTests} TESTS (${arm.passed ? "PASS" : "FAIL"})`
+                ),
+                el("div", "gauntlet-arm-meta", `${arm.durationSec}s // ${arm.diffStat || "0 changes"}`)
+              )
+            )
+          );
         }
       }
     } catch {
@@ -907,11 +951,14 @@
     if (!cmdkList) return;
     const q = query.trim().toLowerCase();
     const filtered = commands.filter((c) => c.label.toLowerCase().includes(q));
-    cmdkList.innerHTML = "";
+    cmdkList.replaceChildren();
     filtered.forEach((cmd, i) => {
-      const btn = document.createElement("button");
-      btn.className = `cmdk-item${i === 0 ? " is-focused" : ""}`;
-      btn.innerHTML = `<span>${cmd.label}</span><span>${cmd.hint}</span>`;
+      const btn = el(
+        "button",
+        `cmdk-item${i === 0 ? " is-focused" : ""}`,
+        el("span", "", cmd.label),
+        el("span", "", cmd.hint)
+      );
       btn.addEventListener("click", () => {
         closeCmdk();
         cmd.run();

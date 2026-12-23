@@ -26,8 +26,8 @@ export function analyzePrDiff({
   maxDrift = 35,
 } = {}) {
   const range = `${baseRef}...${headRef}`;
-  const numstatRaw = gitDiff(repoDir, ["diff", "--numstat", range]);
-  const patchRaw = gitDiff(repoDir, ["diff", "-U0", range]);
+  const numstatRaw = gitDiff(repoDir, ["diff", "--numstat", "--end-of-options", range]);
+  const patchRaw = gitDiff(repoDir, ["diff", "-U0", "--end-of-options", range]);
 
   const files = [];
   let totalInsertions = 0;
@@ -160,7 +160,7 @@ export function formatPrMarkdown(report) {
     `|---|---|---|\n` +
     `${rows}\n\n` +
     (report.passed
-      ? `_Verified by [Agent Centipede](https://github.com/SEF-Ventures/agent-centipede)._`
-      : `**Remediation:** Inspect the offending segment or resect the branch:\n\`\`\`bash\nnpx agent-centipede resect RUN-ID --at 3 --graft codex:reviewer\n\`\`\``)
+      ? `_Verified by [Agent Centipede](https://github.com/SEF-Ventures/agent-centipede-oss)._`
+      : `**Remediation:** Inspect the offending segment or resect the branch:\n\`\`\`bash\nnpx github:SEF-Ventures/agent-centipede-oss resect RUN-ID --at 3 --graft codex:reviewer\n\`\`\``)
   );
 }

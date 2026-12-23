@@ -180,6 +180,7 @@ test("HTTP server enforces X-Centipede-Token on mutations and supports /resect",
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const addr = server.address();
   const base = `http://127.0.0.1:${addr.port}`;
+  const jsonHeaders = { "Content-Type": "application/json", Origin: base };
 
   try {
     const health = await fetch(`${base}/api/health`).then((r) => r.json());
@@ -188,7 +189,7 @@ test("HTTP server enforces X-Centipede-Token on mutations and supports /resect",
     // Missing token -> 403
     const unauth = await fetch(`${base}/api/overrides`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: jsonHeaders,
       body: JSON.stringify({ OVERRIDE_01: false }),
     });
     assert.equal(unauth.status, 403);
@@ -196,7 +197,7 @@ test("HTTP server enforces X-Centipede-Token on mutations and supports /resect",
     // Valid token -> 200
     const ov = await fetch(`${base}/api/overrides`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json", "X-Centipede-Token": sessionToken },
+      headers: { ...jsonHeaders, "X-Centipede-Token": sessionToken },
       body: JSON.stringify({ OVERRIDE_01: false }),
     }).then((r) => r.json());
     assert.equal(ov.overrides.OVERRIDE_01, false);
@@ -204,7 +205,7 @@ test("HTTP server enforces X-Centipede-Token on mutations and supports /resect",
     // Resect via HTTP
     const resectRes = await fetch(`${base}/api/runs/RUN-8841/resect`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Centipede-Token": sessionToken },
+      headers: { ...jsonHeaders, "X-Centipede-Token": sessionToken },
       body: JSON.stringify({ atIndex: 1, graftSegment: { adapter: "sim", role: "GRAFT_SIM" } }),
     });
     assert.equal(resectRes.status, 201);
@@ -214,7 +215,7 @@ test("HTTP server enforces X-Centipede-Token on mutations and supports /resect",
     // Auto-Heal via HTTP
     const healRes = await fetch(`${base}/api/runs/RUN-8841/heal`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Centipede-Token": sessionToken },
+      headers: { ...jsonHeaders, "X-Centipede-Token": sessionToken },
       body: JSON.stringify({ fallbackAdapters: ["sim"], maxAttempts: 1 }),
     });
     assert.equal(healRes.status, 201);
@@ -224,7 +225,7 @@ test("HTTP server enforces X-Centipede-Token on mutations and supports /resect",
     // Pilot intake
     const pilotRes = await fetch(`${base}/api/pilots`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: jsonHeaders,
       body: JSON.stringify({ email: "vp@acme.dev", company: "Acme", stack: "Claude + Codex", tier: "TEAM DRIFT GATE" }),
     });
     assert.equal(pilotRes.status, 201);
@@ -289,7 +290,7 @@ test("PR Drift Gate passes clean in-scope PRs and blocks drifted/sabotaged PRs",
 
     const md = formatPrMarkdown(bad);
     assert.ok(md.includes("AGENT CENTIPEDE // PR DRIFT GATE — **BLOCKED**"));
-    assert.ok(md.includes("npx agent-centipede resect"));
+    assert.ok(md.includes("npx github:SEF-Ventures/agent-centipede-oss resect"));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

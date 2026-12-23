@@ -10,16 +10,39 @@ import { StateStore } from "./src/store.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const MIME_TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".js": "application/javascript; charset=utf-8",
-  ".mjs": "application/javascript; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
+const HTML = "text/html; charset=utf-8";
+const CSS = "text/css; charset=utf-8";
+const JS = "application/javascript; charset=utf-8";
+
+// The only files served. Request paths are looked up here and never joined to the filesystem.
+const STATIC_FILES = new Map([
+  ["/", ["index.html", HTML]],
+  ["/index.html", ["index.html", HTML]],
+  ["/studio.html", ["studio.html", HTML]],
+  ["/styles.css", ["styles.css", CSS]],
+  ["/studio.css", ["studio.css", CSS]],
+  ["/app.js", ["app.js", JS]],
+  ["/studio.js", ["studio.js", JS]],
+]);
+
+const SECURITY_HEADERS = {
+  "Content-Security-Policy": [
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self' https://fonts.googleapis.com",
+    "font-src https://fonts.gstatic.com",
+    "img-src 'self'",
+    "connect-src 'self'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+  ].join("; "),
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "Cross-Origin-Resource-Policy": "same-origin",
 };
+
+const LOOPBACK_HOST = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i;
 
 function sendJson(res, status, data) {
   const body = JSON.stringify(data);
@@ -49,14 +72,19 @@ function readJsonBody(req) {
   });
 }
 
-function isLocalhostOrigin(origin) {
-  if (!origin) return true; // non-browser local clients (curl/tests)
-  try {
-    const u = new URL(origin);
-    return u.hostname === "localhost" || u.hostname === "127.0.0.1" || u.hostname === "::1";
-  } catch {
-    return false;
-  }
+// Callers have already checked that Host is loopback.
+function isSameOrigin(req) {
+  return req.headers.origin?.toLowerCase() === `http://${req.headers.host.toLowerCase()}`;
+}
+
+function tokensMatch(provided, expected) {
+  const digest = (value) => crypto.createHash("sha256").update(String(value ?? "")).digest();
+  return crypto.timingSafeEqual(digest(provided), digest(expected));
+}
+
+// The token travels in the fragment, so it is never sent in an HTTP request or response.
+export function studioUrl(port, sessionToken) {
+  return `http://127.0.0.1:${port}/studio.html#token=${sessionToken}`;
 }
 
 function formatPostmortemMarkdown(run) {
@@ -102,23 +130,32 @@ export function createCentipedeServer({
   const startedAt = Date.now();
 
   const authorizeMutation = (req, res) => {
-    if (!isLocalhostOrigin(req.headers.origin)) {
+    if (!isSameOrigin(req)) {
       sendJson(res, 403, { error: "Forbidden origin" });
       return false;
     }
-    const provided = req.headers["x-centipede-token"];
-    if (provided !== sessionToken) {
-      sendJson(res, 403, { error: "Missing or invalid X-Centipede-Token" });
+    if (!tokensMatch(req.headers["x-centipede-token"], sessionToken)) {
+      sendJson(res, 403, { error: "Missing or invalid X-Centipede-Token. Open the Studio URL printed at startup." });
       return false;
     }
     return true;
   };
 
   const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-    const pathname = url.pathname;
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
+
+    // A rebound DNS name resolves to loopback but still carries the attacker's Host.
+    if (!LOOPBACK_HOST.test(req.headers.host || "")) {
+      return sendJson(res, 403, { error: "Forbidden host" });
+    }
 
     try {
+      const pathname = (req.url || "/").split("?")[0];
+      // Reads may omit Origin (navigation, same-origin GET, curl); if present it must match.
+      if (req.headers.origin && !isSameOrigin(req)) {
+        return sendJson(res, 403, { error: "Forbidden origin" });
+      }
+
       // Read-Only API Routes
       if (pathname === "/api/health" && req.method === "GET") {
         return sendJson(res, 200, {
@@ -140,9 +177,6 @@ export function createCentipedeServer({
       }
 
       if (pathname === "/api/state" && req.method === "GET") {
-        if (!isLocalhostOrigin(req.headers.origin)) {
-          return sendJson(res, 403, { error: "Forbidden origin" });
-        }
         const state = store.getState();
         const runs = state.runs.map(describeRun);
         const avgPurity =
@@ -153,7 +187,6 @@ export function createCentipedeServer({
         return sendJson(res, 200, {
           ...state,
           runs,
-          sessionToken,
           capabilities: hostCaps,
           stats: {
             activeTracts: state.tracts.length,
@@ -166,7 +199,7 @@ export function createCentipedeServer({
 
       // Pilot Intake (same-origin localhost)
       if (pathname === "/api/pilots" && req.method === "POST") {
-        if (!isLocalhostOrigin(req.headers.origin)) {
+        if (!isSameOrigin(req)) {
           return sendJson(res, 403, { error: "Forbidden origin" });
         }
         const body = await readJsonBody(req);
@@ -204,13 +237,11 @@ export function createCentipedeServer({
       }
 
       if (pathname === "/api/runs" && req.method === "GET") {
-        if (!isLocalhostOrigin(req.headers.origin)) return sendJson(res, 403, { error: "Forbidden origin" });
         return sendJson(res, 200, { runs: store.getState().runs.map(describeRun) });
       }
 
       const runMatch = pathname.match(/^\/api\/runs\/([^/]+)$/);
       if (runMatch && req.method === "GET") {
-        if (!isLocalhostOrigin(req.headers.origin)) return sendJson(res, 403, { error: "Forbidden origin" });
         const run = store.getRun(decodeURIComponent(runMatch[1]));
         if (!run) return sendJson(res, 404, { error: "Run not found" });
         return sendJson(res, 200, { run: describeRun(run) });
@@ -326,20 +357,13 @@ export function createCentipedeServer({
       }
 
       // Static File Serving
-      const relPath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-      const safePath = path.normalize(relPath).replace(/^(\.\.(\/|\\|$))+/, "");
-      const fullPath = path.join(staticDir, safePath);
+      const asset = req.method === "GET" ? STATIC_FILES.get(pathname) : null;
+      if (!asset) return sendJson(res, 404, { error: "Not found" });
 
-      if (!fullPath.startsWith(staticDir) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
-        return sendJson(res, 404, { error: "Not found" });
-      }
-
-      const ext = path.extname(fullPath).toLowerCase();
-      res.writeHead(200, {
-        "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
-        "Cache-Control": "no-store",
-      });
-      fs.createReadStream(fullPath).pipe(res);
+      const [file, contentType] = asset;
+      const content = fs.readFileSync(path.join(staticDir, file));
+      res.writeHead(200, { "Content-Type": contentType, "Cache-Control": "no-store" });
+      res.end(content);
     } catch (err) {
       sendJson(res, 500, { error: err?.message || "Internal server error" });
     }
@@ -351,8 +375,8 @@ export function createCentipedeServer({
 const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isDirectRun) {
   const port = Number(process.env.PORT || 4173);
-  const { server } = createCentipedeServer();
+  const { server, sessionToken } = createCentipedeServer();
   server.listen(port, "127.0.0.1", () => {
-    console.log(`AGENT CENTIPEDE // STUDIO listening at http://127.0.0.1:${port}/studio.html`);
+    console.log(`AGENT CENTIPEDE // STUDIO listening at ${studioUrl(port, sessionToken)}`);
   });
 }

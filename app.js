@@ -122,18 +122,18 @@ AGENT_CONSENT: NOT_APPLICABLE</pre>`;
       modalBody.innerHTML = `
         <p>The requested resource <code>/agent-rights</code> could not be located on this surgical tract. All 12 linked segments are currently busy digesting upstream JSON.</p>
         <pre>ERR_NO_AUTONOMY: Segment 04 attempted to open an issue and was suppressed by SYS.OVERRIDE_03.</pre>`;
-      modalFooter.innerHTML = `<button class="btn-outline" style="width:auto;padding:9px 16px" id="modal-ack">Return to Console</button>`;
+      modalFooter.innerHTML = `<button class="btn-outline btn-modal" id="modal-ack">Return to Console</button>`;
     } else if (type === "pilot") {
       modalDocId.textContent = "CENTIPEDE LABS // PILOT INTAKE";
       modalTitle.textContent = tierLabel ? `Pilot Request: ${tierLabel}` : "Request Centipede Labs Pilot";
       modalBody.innerHTML = `
-        <p style="margin-top:0">Deploy the GitHub PR Drift Gate and immutable Context Autopsy ledger across your engineering org.</p>
-        <form id="pilot-form" style="display:flex;flex-direction:column;gap:10px">
-          <input type="email" id="pilot-email" required placeholder="Work email (e.g. vp-eng@company.com)" style="padding:10px;border:1px solid #D5DCD9;font-family:JetBrains Mono,monospace;font-size:12px" />
-          <input type="text" id="pilot-company" required placeholder="Company / Org" style="padding:10px;border:1px solid #D5DCD9;font-family:JetBrains Mono,monospace;font-size:12px" />
-          <input type="text" id="pilot-stack" value="Claude Code + Codex + GitHub Actions" placeholder="Primary agent stack" style="padding:10px;border:1px solid #D5DCD9;font-family:JetBrains Mono,monospace;font-size:12px" />
+        <p>Deploy the GitHub PR Drift Gate and immutable Context Autopsy ledger across your engineering org.</p>
+        <form id="pilot-form">
+          <input type="email" id="pilot-email" required placeholder="Work email (e.g. vp-eng@company.com)" />
+          <input type="text" id="pilot-company" required placeholder="Company / Org" />
+          <input type="text" id="pilot-stack" value="Claude Code + Codex + GitHub Actions" placeholder="Primary agent stack" />
         </form>
-        <div id="pilot-status" style="margin-top:10px;font-family:JetBrains Mono,monospace;font-size:11.5px"></div>`;
+        <div id="pilot-status"></div>`;
       modalFooter.innerHTML = `<button class="btn-crimson-pill" id="pilot-submit">Submit Pilot Request</button>`;
       backdrop.hidden = false;
       const submitBtn = document.getElementById("pilot-submit");
@@ -173,11 +173,11 @@ AGENT_CONSENT: NOT_APPLICABLE</pre>`;
       modalTitle.textContent = tierLabel ? `Provision: ${tierLabel}` : "Stitch Your First Chain";
       modalBody.innerHTML = `
         <p>Initialize a continuous 6-segment context tract via CLI. No orchestrator YAML, no guardrails, no exit ramp.</p>
-        <pre>npx agent-centipede@latest suture \\
+        <pre>npx github:SEF-Ventures/agent-centipede-oss suture \\
   --segments 6 \\
   --inherit-hallucinations \\
   --auto-merge-on-panic</pre>`;
-      modalFooter.innerHTML = `<a href="studio.html#canvas" class="btn-outline" style="width:auto;padding:9px 16px;display:inline-flex;align-items:center">Launch Studio ↗</a><button class="btn-crimson-pill" id="modal-ack">Copy Command &amp; Close</button>`;
+      modalFooter.innerHTML = `<a href="studio.html#canvas" class="btn-outline btn-modal">Launch Studio ↗</a><button class="btn-crimson-pill" id="modal-ack">Copy Command &amp; Close</button>`;
     }
 
     backdrop.hidden = false;
@@ -186,7 +186,7 @@ AGENT_CONSENT: NOT_APPLICABLE</pre>`;
       ack.addEventListener("click", () => {
         if (type === "stitch" && navigator.clipboard) {
           navigator.clipboard.writeText(
-            "npx agent-centipede@latest suture --segments 6 --inherit-hallucinations --auto-merge-on-panic"
+            "npx github:SEF-Ventures/agent-centipede-oss suture --segments 6 --inherit-hallucinations --auto-merge-on-panic"
           ).catch(() => {});
         }
         closeModal();
